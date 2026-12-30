@@ -1,0 +1,41 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+partial class Eye {
+ bool afterCurse;
+ double dropAt=-100,whisperAt=15;
+ int whisperIndex;
+ readonly string[] whispers={"Seni görüyorum. Yalnız değilsin!","Ben kırpınca öteki göz açılıyor.","Ekran kararınca sıra bana geliyor.","O sıfırların biri az önce kıpırdadı.","İmlecin durdu. Gölgesi hâlâ yürüyor."};
+ void Whisper(double t){
+  if(!brain.Checked||t<whisperAt||dir!=0||t<until||next-t<5)return;
+  Say(whispers[whisperIndex++%whispers.Length],4);
+  whisperAt=t+38+random.Next(14);
+ }
+ void Curse(){
+  afterCurse=true;
+  React(shouts[shoutIndex++%shouts.Length],Tone.Shout);
+ }
+ void Drop(Graphics g,double t,float px,float py,float k){
+  double age=t-dropAt;
+  if(age<0||age>=3.6)return;
+  float length=k*(6+118*Ease(age/2.45));
+  int alpha=(int)(248*(1-Ease((age-2.5)/1.1)));
+  float unit=Math.Max(.78f,k*1.16f);
+  float step=unit*8;
+  int rows=(int)(length/step);
+  using(var crimson=new SolidBrush(Color.FromArgb(alpha,255,16,38)))
+  using(var scarlet=new SolidBrush(Color.FromArgb(alpha,196,0,15))){
+   for(int row=0;row<=rows;row++){
+    float y=py+length-(rows-row)*step;
+    float x=px+3*k*(float)Math.Sin((y-py)*.057);
+    int width=row==rows&&k>.25f?1:0;
+    for(int col=-width;col<=width;col++){
+     int digit=(row+col+(int)(age*6))&1;
+     for(int j=0;j<7;j++)for(int i=0;i<5;i++)
+      if((digits[digit,j]&(16>>i))!=0)
+       g.FillRectangle(col==0?crimson:scarlet,x+(col*6+i-2)*unit,y+j*unit,unit+.1f,unit+.1f);
+    }
+   }
+  }
+ }
+}
