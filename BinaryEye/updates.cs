@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly:AssemblyVersion("1.0.13.0")]
+[assembly:AssemblyVersion("1.5.0.0")]
 [assembly:AssemblyProduct("Binary Eye")]
 partial class Eye {
  const string Feed="https://api.github.com/repos/TuanaPeeks/github.io/releases";
@@ -60,7 +60,7 @@ partial class Eye {
   for(int n=0;n<4;n++){
    if(!Allowed(u))throw new InvalidDataException();
    var q=(HttpWebRequest)WebRequest.Create(u);
-   q.UserAgent="BinaryEye/1.0.13";q.Accept=binary?"application/octet-stream":"application/vnd.github+json";
+   q.UserAgent="BinaryEye/1.5.0";q.Accept=binary?"application/octet-stream":"application/vnd.github+json";
    q.Timeout=12000;q.ReadWriteTimeout=15000;q.AllowAutoRedirect=false;
    var resp=(HttpWebResponse)q.GetResponse();
    if(resp.StatusCode==HttpStatusCode.OK)return resp;
@@ -163,6 +163,7 @@ partial class Eye {
  }
  void Failure(string message){if(!quit)MessageBox.Show(this,message,"Binary Eye",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
 }
+
 
 
 

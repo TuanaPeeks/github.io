@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
@@ -309,11 +309,11 @@ partial class Eye : Form {
  }
  void Restore(){Show();WindowState=FormWindowState.Normal;Activate();}
  Eye(){
-  Text="Binary Eye   /   Windows  •  V1";
+  Text="Binary Eye   /   Windows  •  V1.5";
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(18,8,11);ForeColor=Color.White;
   StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
-  ClientSize=new Size(520,625);AutoScaleMode=AutoScaleMode.None;
+  ClientSize=new Size(520,675);AutoScaleMode=AutoScaleMode.None;
   bounds=Screen.PrimaryScreen.Bounds;Palette();LoadTheme();LoadCat();LoadHat();
   frame=new Bitmap(bounds.Width,bounds.Height,PixelFormat.Format32bppRgb);Render(0);
   image=new FastPreview{app=this,SizeMode=PictureBoxSizeMode.Zoom,Bounds=new Rectangle(0,0,520,205)};
@@ -331,9 +331,10 @@ partial class Eye : Form {
   Btn("Yeniden bağla",136,135,delegate{Connect(false);});
   Btn("Uyumluluk",278,115,delegate{reason="";Connect(true);});
   Btn("Gizle",400,104,delegate{Hide();});
-  var menu=new ContextMenuStrip();
+  SetupAchievements(); var menu=new ContextMenuStrip();
   menu.Items.Add("Kabulü unut",null,delegate{ForgetConsent();});
   menu.Items.Add("Ayarları aç",null,delegate{Restore();});
+  menu.Items.Add("Başarılar",null,delegate{ShowAchievements();});
   menu.Items.Add("Duraklat / Devam",null,toggle);
   menu.Items.Add("Çıkış",null,delegate{Close();});
   tray=new NotifyIcon{Icon=Icon,Text="Binary Eye • Windows",Visible=true,ContextMenuStrip=menu};

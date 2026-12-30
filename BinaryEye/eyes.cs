@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -16,10 +16,10 @@ partial class Eye {
     var note=new Label{Text="Ana göz ve küçük göz için geçerlidir.",Bounds=new Rectangle(20,102,300,42),ForeColor=Color.LightGray};
     EventHandler change=delegate(object s,EventArgs e){
      if(!((RadioButton)s).Checked)return;
-     gojo=blue.Checked;
+     bool changed=gojo!=blue.Checked;gojo=blue.Checked;
      try{Directory.CreateDirectory(Path.GetDirectoryName(ThemePath()));File.WriteAllText(ThemePath(),gojo?"blue":"red");note.Text="Seçimin kaydedildi.";}
      catch(Exception){note.Text="Seçim kaydedilemedi.";}
-     if(!rendering&&!quit){Render(clock.Elapsed.TotalSeconds);image.Invalidate();watcher.Invalidate();if(wall!=null)wall.Draw();}
+     if(changed&&UnlockAchievement("skin"))note.Text="Başarım açıldı: New Skin!"; if(!rendering&&!quit){Render(clock.Elapsed.TotalSeconds);image.Invalidate();watcher.Invalidate();if(wall!=null)wall.Draw();}
     };
     red.CheckedChanged+=change;blue.CheckedChanged+=change;
     f.Controls.AddRange(new Control[]{red,blue,note});f.ShowDialog(this);
