@@ -43,3 +43,6 @@ Robot başarımı göz bebeğine tıklanıp yeni video oynatıldığında açıl
 
 ## Robot video on YouTube
 A pupil click opens https://www.youtube.com/watch?v=9IY5oJ7Y7Q8 in the default browser. Robot achievement is awarded when the browser launch succeeds; the application does not track viewing or download video. The older three-click video is unchanged. Build with -WithClip; RobotClip is no longer needed.
+
+## System antagonist
+With brain permission enabled, the fictional eye uses sharper, sarcastic trial feedback and animated laugh/shout reactions in Turkish and English. Lines refer to the simulation, move, or timer, not personal characteristics. Disable brain permission to stop personality reactions.

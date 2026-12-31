@@ -4,8 +4,10 @@ partial class Eye {
  double reactionStart,nextTaunt,nextShout;
  enum Tone { Plain, Laugh, Shout }
  Tone tone;
- readonly string[] laughs={T("Ha ha! İmleç bile senden hızlı.","Ha ha! Even the cursor is faster."),T("Heh… O hamleyi kedi de yapar.","Heh… Even the cat can do that move."),T("Ha ha! Yönler de mi karıştı?","Ha ha! Mixed up your directions?"),T("Heh heh… Dokuz saniye yetmedi mi?","Heh heh… Nine seconds weren't enough?")};
- readonly string[] shouts={T("HASSİKTİR! YİNE Mİ?!","DAMN IT! AGAIN?!"),T("LANET OLSUN! TEKRAR!","DAMN IT! AGAIN!"),T("SİKTİR! HATA YAP ARTIK!","COME ON! MAKE A MISTAKE ALREADY!")};
+ readonly string[] laughs={T("Ha ha! Sistem bu hamleyi reddetti.","Ha ha! The system rejected that move."),T("Heh... Plan \xe7\xf6kt\xfc. Yeni tur.","Heh... Plan failed. Next round."),T("Hahaha! Kronometre galip geldi.","Hahaha! The stopwatch wins."),T("Ne dramatik bir zaman a\u015f\u0131m\u0131!","What a dramatic timeout!"),T("Bu tur hata kodlar\u0131 kutlama yap\u0131yor.","The error codes are celebrating this round."),T("Muhte\u015fem... bir sistem ar\u0131zas\u0131.","Magnificent... a system failure.")};
+ readonly string[] shouts={T("HATA! D\u0130Z\u0130Y\u0130 YEN\u0130DEN BA\u015eLAT!","ERROR! RESTART THE SEQUENCE!"),T("PROTOKOL REDDED\u0130LD\u0130. YEN\u0130 TUR!","PROTOCOL REJECTED. NEXT ROUND!"),T("BEKLENMEYEN SONU\xc7! KAYIT KAPATILDI.","UNEXPECTED RESULT! LOG CLOSED.")};
+ readonly string[] wins={T("Hatas\u0131z. Ne kadar s\u0131k\u0131c\u0131.","Flawless. How boring."),T("Protokol ge\xe7ildi. Bir sonraki test daha zor.","Protocol passed. The next test will be harder."),T("Hah. Bu tur sistem kaybetti.","Hah. The system lost this round."),T("Sonu\xe7: kabul edildi. Alk\u0131\u015f yok.","Result: accepted. No applause.")};
+ int winIndex;
  void React(string text,Tone kind){
   Say(text,3.4);tone=kind;reactionStart=clock.Elapsed.TotalSeconds;
  }
@@ -16,18 +18,18 @@ partial class Eye {
   double t=clock.Elapsed.TotalSeconds;
   streak=Math.Min(2,streak+1);
   if((streak==2||tease)&&t>=nextShout){
-   nextShout=t+Math.Max(50,90-skill*6);streak=0;Feel(2);
+   nextShout=t+Math.Max(35,65-skill*4);streak=0;Feel(2);
    Curse();return;
   }
   SaveBrain();
-  Say(Angry()?T("Hıh. Bir açık bulacağım.","Hmph. I'll find a weakness."):tease?T("Numaramı çözdün.","You figured out my trick."):T("Hatasız. Şimdilik.","Flawless. For now."),2.6);
+  Say(wins[winIndex++%wins.Length],3);
  }
  void Miss(){
   if(!brain.Checked){Say(T("Süre doldu.","Time is up."),2);return;}
   LearnTrial(false);streak=0;misses=Math.Min(99999,misses+1);
   double t=clock.Elapsed.TotalSeconds;
-  if(misses%2==1&&t>=nextTaunt){
-   nextTaunt=t+Math.Max(22,42-skill*3);Feel(4);
+  if(t>=nextTaunt){
+   nextTaunt=t+Math.Max(18,30-skill*2);Feel(4);
    React(laughs[laughIndex++%laughs.Length],Tone.Laugh);
   }else{
    SaveBrain();Say(misses%2==0?T("Süre doldu. Baştan.","Time is up. Start over."):T("Geç kaldın. Sıradaki tur.","Too late. Next round."),2.6);

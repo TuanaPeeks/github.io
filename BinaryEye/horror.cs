@@ -5,17 +5,22 @@ partial class Eye {
  bool afterCurse;
  double dropAt=-100,whisperAt=15;
  int whisperIndex;
- readonly string[] whispers={T("Seni görüyorum. Yalnız değilsin!","I see you. You are not alone!"),T("Ben kırpınca öteki göz açılıyor.","When I blink, the other eye opens."),T("Ekran kararınca sıra bana geliyor.","When the screen goes dark, it's my turn."),T("O sıfırların biri az önce kıpırdadı.","One of those zeros just moved."),T("İmlecin durdu. Gölgesi hâlâ yürüyor.","Your cursor stopped. Its shadow is still moving."),
- T("Sıfırlar yer değiştiriyor. Deseni bul.","The zeros are changing places. Find the pattern."),
- T("Bu tur sessiz olacak. Hazır mısın?","This round will be silent. Ready?"),
- T("Karanlıkta bir hata kodu yanıp sönüyor.","An error code blinks in the dark."),
- T("Sistem: beklenmeyen bir sinyal algılandı.","System: unexpected signal detected.")};
+ readonly string[] whispers={
+ T("BINARY EYE // Protokol s\u0131f\u0131r. Test ba\u015fl\u0131yor.","BINARY EYE // Protocol zero. Test begins."),
+ T("Bir s\u0131f\u0131r kayboldu. Ne \u015fahane bir ar\u0131za.","A zero vanished. What a splendid malfunction."),
+ T("Karanl\u0131k mod: aktif. Sistem pek ne\u015feli de\u011fil.","Dark mode: active. The system is not amused."),
+ T("Hata kodu 0101: s\u0131radaki tur bekleniyor.","Error code 0101: awaiting the next round."),
+ T("\u0130mle\xe7 hareketi alg\u0131land\u0131. Sim\xfclasyon devam ediyor.","Cursor motion detected. Simulation continues."),
+ T("Kronometreyle yar\u0131\u015fmak... ilgin\xe7 bir se\xe7im.","Racing the stopwatch... an interesting choice."),
+ T("Sistem sakin. \u015eimdilik.","System calm. For now."),
+ T("Protokol sessiz. Bir sonraki test haz\u0131rlan\u0131yor.","Protocol silent. Preparing the next test."),
+ T("01 // Sinyal karars\u0131z. Desen yeniden \xe7iziliyor.","01 // Signal unstable. Redrawing the pattern.")};
  void Whisper(double t){
   if(!brain.Checked||t<whisperAt||dir!=0||t<until||next-t<5)return;
   if(Angry())React(T("SİNYAL KESİLDİ. Bir sonraki sınava hazırlan.","SIGNAL LOST. Prepare for the next trial."),Tone.Shout);
   else if(mood==4)Say(T("Bir tur daha. Bu defa ritmi yakala.","One more round. Find the rhythm this time."),4);
   else Say(whispers[whisperIndex++%whispers.Length],4);
-  whisperAt=t+Math.Max(20,38-skill*3)+random.Next(12);
+  whisperAt=t+Math.Max(16,27-skill*2)+random.Next(8);
  }
  void Curse(){
   afterCurse=true;

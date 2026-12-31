@@ -55,7 +55,7 @@ partial class Eye {
  }
  void Say(string text,double duration){tone=Tone.Plain;caption=text;until=clock.Elapsed.TotalSeconds+duration;} void Ask(int sign){
   double t=clock.Elapsed.TotalSeconds;startY=Latest().Y;
-  dir=sign;int seconds=TaskSeconds();deadline=t+seconds;next=t+Math.Max(24,36-skill*2);lastSecond=seconds;
+  dir=sign;int seconds=TaskSeconds();deadline=t+seconds;next=t+(brain.Checked?Math.Max(22,32-skill):36);lastSecond=seconds;
   tease=brain.Checked&&regular>=5 && random.Next(10)==0;regular=tease?0:Math.Min(99999,regular+1);if(brain.Checked)SaveBrain();string direction=dir<0?T("YUKARI","UP"):T("AŞAĞI","DOWN"); Say((tease?T("Bir sonraki sınav: ","Next trial: "):T("Fare ","Mouse "))+direction+"  /  "+seconds+T(" saniye"," seconds"),seconds);
  }
  void ActionAt(Point p,double t){
@@ -93,7 +93,7 @@ partial class Eye {
   hurt=t;dir=0;next=t+24;
   if(afterCurse&&brain.Checked){
    if(hits.Count>=2&&t-hits.Peek()<=8)movieDue=t+3.6;afterCurse=false;dropAt=t;hits.Clear();calm=t;mood=0;Feel(3);
-   Say(T("Gözümü bozucaksın aptal insan seni!","You're going to break my eye, you foolish human!"),3.6);return;
+   Say(T("PROTOKOL ARIZASI. G\xf6z yeniden ba\u015flat\u0131l\u0131yor!","PROTOCOL FAILURE. Rebooting the eye!"),3.6);return;
   }
   while(hits.Count>0&&t-hits.Peek()>8)hits.Dequeue();
   hits.Enqueue(t);Feel(hits.Count>=2?2:3);
