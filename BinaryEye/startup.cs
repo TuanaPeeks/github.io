@@ -31,7 +31,7 @@ partial class Eye {
    using(var outline=new Pen(dim))using(var accent=new SolidBrush(red))using(var pale=new SolidBrush(Color.FromArgb(222,166,174)))using(var faded=new SolidBrush(dim)){
     g.DrawRectangle(outline,10,10,ClientSize.Width-21,ClientSize.Height-21);
     g.DrawString("BINARY EYE",header,accent,24,21);
-    g.DrawString("V1.6   /   WINDOWS",small,pale,25,62);
+    g.DrawString("V1.5   /   WINDOWS",small,pale,25,62);
     g.DrawLine(outline,26,87,634,87);
     for(int i=0;i<lines.Length;i++){
      double local=ms-130-i*320;

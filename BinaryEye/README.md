@@ -1,4 +1,4 @@
-﻿# Binary Eye V1 · 1.6.0
+﻿# Binary Eye V1 · 1.7.0
 
 Windows x64 için fareyi takip eden, 0 ve 1 ile çizilen canlı duvar kâğıdı. Kaynak kodu MIT lisanslıdır. Harici video, ses ve üçüncü taraf görselleri bu lisansın dışındadır.
 
@@ -27,7 +27,15 @@ Güncellemeler TuanaPeeks/github.io GitHub Releases üzerinden kontrol edilir. G
 
 ## Başarılar
 
-V1.6 sürümünde iki başarım bulunur. İ was machine. üç tıklama sonrasında video gerçekten oynatılmaya başladığında, New Skin! göz görünümü değiştiğinde açılır. Başarılar Windows kullanıcı profilinde yerel olarak saklanır ve Başarılar düğmesinden görülebilir. Kimlik özelliği bulunmaz.
+V1.5 sürümünde üç başarım bulunur. İ was machine. üç tıklama sonrasında video gerçekten oynatılmaya başladığında, New Skin! göz görünümü değiştiğinde açılır. Başarılar Windows kullanıcı profilinde yerel olarak saklanır ve Başarılar düğmesinden görülebilir. Kimlik özelliği bulunmaz.
 
 ## Dil ve açılış
 Türkçe ve İngilizce seçenekleri Dil / Language düğmesinde bulunur. Seçim kaydedilir ve sonraki açılışta uygulanır. Açılış terminal animasyonu yaklaşık 2,5 saniye sürer; ESC veya tıklama ile atlanabilir.
+
+## Robot ve tek yedek
+
+Robot videosu için kullanım hakkınız olan MP4 dosyasını robot.mp4 adıyla kaynak klasörüne yerleştirin. Medya dosyaları kaynak lisansına dahil değildir.
+```powershell
+.\build.ps1 -WithClip -WithRobot
+```
+Robot başarımı göz bebeğine tıklanıp yeni video oynatıldığında açılır. Üç dış göz tıklaması eski video başarımını korur. Beyin izni açıkken görevler 6–12 saniye arasında başarıya göre uyarlanır. Sadece görev başarı puanı tutulur; kişisel hareket kaydı yapılmaz. Güncelleme tek BinaryEye-V1.exe.bak dosyası tutar. Eski güncelleyicinin doğrulanabilen yedekleri birleştirilir; kilitli dosyalar atlanır.

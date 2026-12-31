@@ -39,7 +39,7 @@ partial class Eye {
   protected override void OnMouseUp(MouseEventArgs e){
    if(!drag)return;
    drag=false;Capture=false;
-   Rectangle box=app.bounds;if(Math.Abs(Left-origin.X)+Math.Abs(Top-origin.Y)<=3){if(app.showCat&&e.X>=129&&e.Y>=20){app.Pet(app.clock.Elapsed.TotalSeconds,true);return;}app.Hit(new Point(box.Left+box.Width/2,box.Top+box.Height/2));}
+   Rectangle box=app.bounds;if(Math.Abs(Left-origin.X)+Math.Abs(Top-origin.Y)<=3){if(app.showCat&&e.X>=129&&e.Y>=20){app.Pet(app.clock.Elapsed.TotalSeconds,true);return;}bool pupil=Math.Abs(e.X-88)<20&&Math.Abs(e.Y-(app.hat?44:30))<20; app.Hit(new Point(box.Left+box.Width/2,box.Top+box.Height/2),false,pupil);}
   }
   protected override void OnMouseCaptureChanged(EventArgs e){if(!Capture)drag=false;base.OnMouseCaptureChanged(e);}
   protected override void Dispose(bool disposing){if(disposing)tex.Dispose();base.Dispose(disposing);}

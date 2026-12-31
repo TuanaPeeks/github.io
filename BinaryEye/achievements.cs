@@ -3,7 +3,7 @@ using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
 partial class Eye {
- bool videoAchievement,skinAchievement;
+ bool videoAchievement,skinAchievement,robotAchievement;
  Button achievementsButton;
  string AchievementPath {get{return Path.Combine(Path.GetDirectoryName(statePath),"achievements-v1.txt");}}
  void SetupAchievements(){
@@ -12,6 +12,7 @@ partial class Eye {
     foreach(string entry in File.ReadAllLines(AchievementPath)){
      if(entry=="video")videoAchievement=true;
      if(entry=="skin")skinAchievement=true;
+     if(entry=="robot")robotAchievement=true;
     }
    }
   }catch(IOException){}catch(UnauthorizedAccessException){}
@@ -19,28 +20,29 @@ partial class Eye {
   achievementsButton.Top=628;UpdateAchievementCount();
  }
  void UpdateAchievementCount(){
-  if(achievementsButton!=null)achievementsButton.Text=T("Başarılar   ","Achievements   ")+((videoAchievement?1:0)+(skinAchievement?1:0))+" / 2";
+  if(achievementsButton!=null)achievementsButton.Text=T("Başarılar   ","Achievements   ")+((videoAchievement?1:0)+(skinAchievement?1:0)+(robotAchievement?1:0))+" / 3";
  }
  bool UnlockAchievement(string key){
-  if(key!="video"&&key!="skin")return false;
-  if(key=="video"?videoAchievement:skinAchievement)return false;
-  bool video=videoAchievement||key=="video",skin=skinAchievement||key=="skin";
+  if(key!="video"&&key!="skin"&&key!="robot")return false;
+  if(key=="video"?videoAchievement:key=="skin"?skinAchievement:robotAchievement)return false;
+  bool video=videoAchievement||key=="video",skin=skinAchievement||key=="skin",robot=robotAchievement||key=="robot";
   string path=AchievementPath,tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(path));
-   File.WriteAllText(tmp,(video?"video\r\n":"")+(skin?"skin\r\n":""));
+   File.WriteAllText(tmp,(video?"video\r\n":"")+(skin?"skin\r\n":"")+(robot?"robot\r\n":""));
    if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
   }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
   finally{try{File.Delete(tmp);}catch(IOException){}catch(UnauthorizedAccessException){}}
-  videoAchievement=video;skinAchievement=skin;UpdateAchievementCount();
-  if(tray!=null)tray.ShowBalloonTip(4000,T("Başarım açıldı!","Achievement unlocked!"),key=="video"?"İ was machine.":"New Skin!",ToolTipIcon.Info);
+  videoAchievement=video;skinAchievement=skin;robotAchievement=robot;UpdateAchievementCount();
+  if(tray!=null)tray.ShowBalloonTip(4000,T("Başarım açıldı!","Achievement unlocked!"),key=="video"?"İ was machine.":key=="skin"?"New Skin!":"Robot",ToolTipIcon.Info);
   return true;
  }
  void ShowAchievements(){
-  using(var f=new Form{Text=T("Binary Eye V1.6 • Başarılar","Binary Eye V1.6 • Achievements"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(440,258),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,ForeColor=Color.White,Font=Font}){
-   f.Controls.Add(new Label{Text=T("BAŞARILAR   ","ACHIEVEMENTS   ")+((videoAchievement?1:0)+(skinAchievement?1:0))+" / 2",ForeColor=ink,Font=new Font("Segoe UI",15,FontStyle.Bold),Bounds=new Rectangle(18,16,404,38)});
+  using(var f=new Form{Text=T("Binary Eye V1.5 • Başarılar","Binary Eye V1.5 • Achievements"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(440,347),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,ForeColor=Color.White,Font=Font}){
+   f.Controls.Add(new Label{Text=T("BAŞARILAR   ","ACHIEVEMENTS   ")+((videoAchievement?1:0)+(skinAchievement?1:0)+(robotAchievement?1:0))+" / 3",ForeColor=ink,Font=new Font("Segoe UI",15,FontStyle.Bold),Bounds=new Rectangle(18,16,404,38)});
    AchievementRow(f,63,"İ was machine.",T("Üç göz tıklamasından sonra videoyu başlat.","Start the video after three eye clicks."),videoAchievement);
    AchievementRow(f,152,"New Skin!",T("Göz görünümünü değiştir.","Change the eye skin."),skinAchievement);
+   AchievementRow(f,241,"Robot",T("Göz bebeğine tıkla ve Robot videosunu başlat.","Click the pupil to start the Robot video."),robotAchievement);
    f.ShowDialog(this);
   }
  }

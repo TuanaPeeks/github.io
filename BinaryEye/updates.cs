@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly:AssemblyVersion("1.6.0.0")]
+[assembly:AssemblyVersion("1.7.0.0")]
 [assembly:AssemblyProduct("Binary Eye")]
 partial class Eye {
  const string Feed="https://api.github.com/repos/TuanaPeeks/github.io/releases";
@@ -60,7 +60,7 @@ partial class Eye {
   for(int n=0;n<4;n++){
    if(!Allowed(u))throw new InvalidDataException();
    var q=(HttpWebRequest)WebRequest.Create(u);
-   q.UserAgent="BinaryEye/1.6.0";q.Accept=binary?"application/octet-stream":"application/vnd.github+json";
+   q.UserAgent="BinaryEye/1.7.0";q.Accept=binary?"application/octet-stream":"application/vnd.github+json";
    q.Timeout=12000;q.ReadWriteTimeout=15000;q.AllowAutoRedirect=false;
    var resp=(HttpWebResponse)q.GetResponse();
    if(resp.StatusCode==HttpStatusCode.OK)return resp;
@@ -116,7 +116,8 @@ partial class Eye {
  }
  static void Install(string stage,Asset asset){
   string exe=Application.ExecutablePath;
-  string backup=exe+"."+LocalVersion.ToString(3)+"-"+Guid.NewGuid().ToString("N").Substring(0,8)+".bak";
+  NormalizeBackups(exe); string backup=exe+".bak";
+  if(File.Exists(backup)&&!IsEyeBackup(backup))throw new IOException("Backup filename is occupied.");
   File.Replace(stage,exe,backup);
   try{
    using(var file=File.Open(exe,FileMode.Open,FileAccess.Read,FileShare.Read)){
@@ -128,6 +129,7 @@ partial class Eye {
   }catch{File.Replace(backup,exe,null);throw;}
  }
  void SetupUpdates(){
+  NormalizeBackups(Application.ExecutablePath);
   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
   update=Btn(T("Güncelle","Update"),351,153,delegate{RunUpdate();});update.Top=556;
  }

@@ -55,8 +55,8 @@ partial class Eye {
  }
  void Say(string text,double duration){tone=Tone.Plain;caption=text;until=clock.Elapsed.TotalSeconds+duration;} void Ask(int sign){
   double t=clock.Elapsed.TotalSeconds;startY=Latest().Y;
-  dir=sign;deadline=t+9;next=t+32;lastSecond=9;
-  tease=brain.Checked&&regular>=5 && random.Next(10)==0;regular=tease?0:Math.Min(99999,regular+1);if(brain.Checked)SaveBrain();if(tease)Say(dir<0?T("Yukarı çıkamazsın…","You cannot go up…"):T("Aşağı inemezsin…","You cannot go down…"),9);else Say(dir<0?T("Fare yukarı. Dokuz saniye.","Mouse up. Nine seconds."):T("Fare aşağı. Dokuz saniye.","Mouse down. Nine seconds."),9);
+  dir=sign;int seconds=TaskSeconds();deadline=t+seconds;next=t+Math.Max(24,36-skill*2);lastSecond=seconds;
+  tease=brain.Checked&&regular>=5 && random.Next(10)==0;regular=tease?0:Math.Min(99999,regular+1);if(brain.Checked)SaveBrain();string direction=dir<0?T("YUKARI","UP"):T("AŞAĞI","DOWN"); Say((tease?T("Bir sonraki sınav: ","Next trial: "):T("Fare ","Mouse "))+direction+"  /  "+seconds+T(" saniye"," seconds"),seconds);
  }
  void ActionAt(Point p,double t){
   if(t>=movieDue){QueueVideo();return;}Think(p,t);CatTick(t);Whisper(t);if(dir!=0){
@@ -72,14 +72,24 @@ partial class Eye {
    Ask(p.Y>bounds.Top+bounds.Height/2?-1:1);
 
  }
- void Hit(Point p,bool preview=false){
+ void Hit(Point p,bool preview=false,bool? miniPupil=null){
   double t=clock.Elapsed.TotalSeconds;
   if(paused||videoOpen)return;if(OnCat(p,t)){Pet(t,true);return;}if(t-dropAt<3.6)return;
   double scale=Math.Min(bounds.Width*.373,bounds.Height*.683);
   double u=(p.X-bounds.Left-bounds.Width*.5)/scale-x*.026;
   double v=(p.Y-bounds.Top-bounds.Height*.5)/scale-y*.022-u*.024;
   if(Math.Abs(u)>1||v<-.455*(1-u*u)||v>.36*(1-u*u))return;
+  // Match the rendered iris center (including the alternate skin).
+  double gazeX=x,gazeY=y;
+  if(mood==4)gazeX=-gazeX;
+  double love=Cuddle(t);gazeX+=(.94-gazeX)*love;gazeY+=(.60-gazeY)*love;
+  double a=(p.X-bounds.Left-bounds.Width*.5)/scale-gazeX*.506;
+  double b=(p.Y-bounds.Top-bounds.Height*.5)/scale-gazeY*(gojo?.192:.229)+(gojo?.04:0);
+  bool pupil=miniPupil??(a*a+b*b<.15*.15);
   hurt=t;dir=0;next=t+24;
+  if(pupil&&typeof(Eye).Assembly.GetManifestResourceInfo("RobotClip")!=null){
+   hits.Clear();QueueRobot();return;
+  }
   if(afterCurse&&brain.Checked){
    if(hits.Count>=2&&t-hits.Peek()<=8)movieDue=t+3.6;afterCurse=false;dropAt=t;hits.Clear();calm=t;mood=0;Feel(3);
    Say(T("Gözümü bozucaksın aptal insan seni!","You're going to break my eye, you foolish human!"),3.6);return;

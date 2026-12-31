@@ -8,11 +8,13 @@ using System.Runtime.InteropServices;
 partial class Eye {
  bool videoOpen;
  double movieDue=double.MaxValue;
- void QueueVideo(){
+ void QueueVideo(){QueueClip("EyeClip","video","İ was machine.");}
+ void QueueRobot(){QueueClip("RobotClip","robot","Robot");}
+ void QueueClip(string resource,string achievement,string title){
   if(videoOpen||quit)return;
-  if(typeof(Eye).Assembly.GetManifestResourceInfo("EyeClip")==null){movieDue=double.MaxValue;Say(T("Gözümü rahat bırak!","Leave my eye alone!"),2);return;}
+  if(typeof(Eye).Assembly.GetManifestResourceInfo(resource)==null){movieDue=double.MaxValue;Say(T("Gözümü rahat bırak!","Leave my eye alone!"),2);return;}
   videoOpen=true;caption="";until=0;dir=0;movieDue=double.MaxValue;
-  BeginInvoke((Action)PlayOnce);
+  BeginInvoke((Action)delegate{PlayOnce(resource,achievement,title);});
  }
  [ComVisible(true),Guid("766C8FFB-5FDB-4fea-A28D-B912996F51BD"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  public interface IClipEvents { [PreserveSig] void OnMediaPlayerEvent(IntPtr data); }
@@ -48,7 +50,8 @@ partial class Eye {
   public bool failed; public Func<bool> UnlockVideo; bool started;
   bool closing;
   public readonly Button exit=new Button{Text=T("Kapat   ×","Close   ×"),Width=122,Height=44,Top=18,FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(42,15,20),ForeColor=Color.White};
-  public ClipWindow(){
+  public ClipWindow(string resource,string title){
+   this.title=title;
    Text="Binary Eye";KeyPreview=true;TopMost=true;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;Bounds=Screen.PrimaryScreen.Bounds;BackColor=Color.Black;
    Controls.Add(view);Controls.Add(exit);exit.Left=ClientSize.Width-142;exit.Anchor=AnchorStyles.Top|AnchorStyles.Right;exit.BringToFront();
    exit.Click+=delegate{Close();};KeyDown+=delegate(object s,KeyEventArgs e){if(e.KeyCode==Keys.Escape)Close();};
@@ -57,13 +60,14 @@ partial class Eye {
    Shown+=delegate{
     try{
      path=Path.Combine(Path.GetTempPath(),"BinaryEye-"+Guid.NewGuid().ToString("N")+".mp4");
-     using(var src=typeof(Eye).Assembly.GetManifestResourceStream("EyeClip"))
+     using(var src=typeof(Eye).Assembly.GetManifestResourceStream(resource))
      using(var dst=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))src.CopyTo(dst);
      startup.Start();
      MFPCreateMediaPlayer(path,1,0,events,view.Handle,out player);
     }catch(Exception){failed=true;Close();}
    };
   }
+  readonly string title;
   void OnEvent(int kind,int hr){
    if(closing||!IsHandleCreated)return;
    if(kind==0 && hr>=0){
@@ -71,7 +75,7 @@ partial class Eye {
     if(!started){
      started=true;
      if(UnlockVideo!=null&&UnlockVideo()){
-      var banner=new Label{Text=T("BAŞARIM AÇILDI  •  İ was machine.","ACHIEVEMENT UNLOCKED • İ was machine."),Font=new Font("Segoe UI",13,FontStyle.Bold),ForeColor=Color.White,BackColor=Color.FromArgb(69,23,28),TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(20,20,380,54)};
+      var banner=new Label{Text=T("BAŞARIM AÇILDI  •  ","ACHIEVEMENT UNLOCKED • ")+title,Font=new Font("Segoe UI",13,FontStyle.Bold),ForeColor=Color.White,BackColor=Color.FromArgb(69,23,28),TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(20,20,380,54)};
       Controls.Add(banner);banner.BringToFront();
       var hide=new Timer{Interval=4500};
       hide.Tick+=delegate{hide.Stop();hide.Dispose();banner.Dispose();};
@@ -97,10 +101,10 @@ partial class Eye {
    base.Dispose(disposing);
   }
  }
- void PlayOnce(){
+ void PlayOnce(string resource,string achievement,string title){
   if(quit)return;
   paused=suspend=true;clock.Stop();timer.Stop();guard.Stop();watcher.Hide();
-  try{using(var clip=new ClipWindow()){clip.UnlockVideo=delegate{return UnlockAchievement("video");};clip.ShowDialog();if(clip.failed)Say(T("Video oynatılamadı.","Could not play video."),3);}}
+  try{using(var clip=new ClipWindow(resource,title)){clip.UnlockVideo=delegate{return UnlockAchievement(achievement);};clip.ShowDialog();if(clip.failed)Say(T("Video oynatılamadı.","Could not play video."),3);}}
   catch(Exception){Say(T("Video oynatılamadı.","Could not play video."),3);}
   finally{
    videoOpen=false;

@@ -28,7 +28,9 @@ partial class Eye {
     }
    }
   }catch(IOException){saveFailed=true;}catch(UnauthorizedAccessException){saveFailed=true;}
+  LoadSkill();
   brain.CheckedChanged+=delegate{
+   skill=0;skillProgress=0;SaveSkill();
    pets=misses=turns=regular=vx=mood=0;calm=cool=prevTime=0;tease=false;ResetReactions();
    dir=0;until=0;next=clock.Elapsed.TotalSeconds+5;SaveBrain();ShowMood();
   };

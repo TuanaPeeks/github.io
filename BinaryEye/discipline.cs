@@ -11,11 +11,12 @@ partial class Eye {
  }
  void Success(){
   misses=0;
+  if(brain.Checked)LearnTrial(true);
   if(!brain.Checked){Say(T("Tamamlandı.","Completed."),2);return;}
   double t=clock.Elapsed.TotalSeconds;
   streak=Math.Min(2,streak+1);
   if((streak==2||tease)&&t>=nextShout){
-   nextShout=t+90;streak=0;Feel(2);
+   nextShout=t+Math.Max(50,90-skill*6);streak=0;Feel(2);
    Curse();return;
   }
   SaveBrain();
@@ -23,10 +24,10 @@ partial class Eye {
  }
  void Miss(){
   if(!brain.Checked){Say(T("Süre doldu.","Time is up."),2);return;}
-  streak=0;misses=Math.Min(99999,misses+1);
+  LearnTrial(false);streak=0;misses=Math.Min(99999,misses+1);
   double t=clock.Elapsed.TotalSeconds;
   if(misses%2==1&&t>=nextTaunt){
-   nextTaunt=t+46;Feel(4);
+   nextTaunt=t+Math.Max(22,42-skill*3);Feel(4);
    React(laughs[laughIndex++%laughs.Length],Tone.Laugh);
   }else{
    SaveBrain();Say(misses%2==0?T("Süre doldu. Baştan.","Time is up. Start over."):T("Geç kaldın. Sıradaki tur.","Too late. Next round."),2.6);

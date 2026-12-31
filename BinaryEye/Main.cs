@@ -309,7 +309,7 @@ partial class Eye : Form {
  }
  void Restore(){Show();WindowState=FormWindowState.Normal;Activate();}
  Eye(){
-  Text="Binary Eye   /   Windows  •  V1.6";
+  Text="Binary Eye   /   Windows  •  V1.5";
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(18,8,11);ForeColor=Color.White;
   StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;

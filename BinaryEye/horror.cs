@@ -5,11 +5,17 @@ partial class Eye {
  bool afterCurse;
  double dropAt=-100,whisperAt=15;
  int whisperIndex;
- readonly string[] whispers={T("Seni görüyorum. Yalnız değilsin!","I see you. You are not alone!"),T("Ben kırpınca öteki göz açılıyor.","When I blink, the other eye opens."),T("Ekran kararınca sıra bana geliyor.","When the screen goes dark, it's my turn."),T("O sıfırların biri az önce kıpırdadı.","One of those zeros just moved."),T("İmlecin durdu. Gölgesi hâlâ yürüyor.","Your cursor stopped. Its shadow is still moving.")};
+ readonly string[] whispers={T("Seni görüyorum. Yalnız değilsin!","I see you. You are not alone!"),T("Ben kırpınca öteki göz açılıyor.","When I blink, the other eye opens."),T("Ekran kararınca sıra bana geliyor.","When the screen goes dark, it's my turn."),T("O sıfırların biri az önce kıpırdadı.","One of those zeros just moved."),T("İmlecin durdu. Gölgesi hâlâ yürüyor.","Your cursor stopped. Its shadow is still moving."),
+ T("Sıfırlar yer değiştiriyor. Deseni bul.","The zeros are changing places. Find the pattern."),
+ T("Bu tur sessiz olacak. Hazır mısın?","This round will be silent. Ready?"),
+ T("Karanlıkta bir hata kodu yanıp sönüyor.","An error code blinks in the dark."),
+ T("Sistem: beklenmeyen bir sinyal algılandı.","System: unexpected signal detected.")};
  void Whisper(double t){
   if(!brain.Checked||t<whisperAt||dir!=0||t<until||next-t<5)return;
-  Say(whispers[whisperIndex++%whispers.Length],4);
-  whisperAt=t+38+random.Next(14);
+  if(Angry())React(T("SİNYAL KESİLDİ. Bir sonraki sınava hazırlan.","SIGNAL LOST. Prepare for the next trial."),Tone.Shout);
+  else if(mood==4)Say(T("Bir tur daha. Bu defa ritmi yakala.","One more round. Find the rhythm this time."),4);
+  else Say(whispers[whisperIndex++%whispers.Length],4);
+  whisperAt=t+Math.Max(20,38-skill*3)+random.Next(12);
  }
  void Curse(){
   afterCurse=true;

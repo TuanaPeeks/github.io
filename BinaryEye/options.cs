@@ -19,7 +19,7 @@ partial class Eye {
  }
  static bool Consent(){
   if(Accepted(consentPath))return true;
-  using(var f=new Form{Text="Binary Eye   /   V1.6",BackColor=bg,ForeColor=Color.White,Font=new Font("Segoe UI",10),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ClientSize=new Size(488,312),Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)}){
+  using(var f=new Form{Text="Binary Eye   /   V1.5",BackColor=bg,ForeColor=Color.White,Font=new Font("Segoe UI",10),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ClientSize=new Size(488,312),Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)}){
    var title=new Label{Text="BINARY EYE",Font=new Font("Segoe UI",18,FontStyle.Bold),ForeColor=ink,Bounds=new Rectangle(24,18,420,44)};
    var label=new Label{Text=T("Bu uygulama sizin hareketlerinize göre davranıyor. Kabul ediyor musunuz? Kabul yazarsanız onayınız bu bilgisayarda hatırlanır.","This app reacts to your movements. Do you agree? Type Accept to remember your consent on this PC."),Bounds=new Rectangle(26,71,432,62)};
    var desc=new Label{Text=T("Beyin izni açıkken duygu ve sayaçlar yerel kaydedilir. Hareketler ve görüşmeler kaydedilmez. Güncelle düğmesi yeni sürümü indirir ve uygulamayı yeniden başlatır.","With brain permission on, moods and counters are stored locally. Movements and conversations are not stored. Update downloads and restarts the app."),ForeColor=Color.LightGray,Bounds=new Rectangle(26,133,440,70)};
