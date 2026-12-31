@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -57,8 +57,8 @@ partial class Eye {
   windowAt=now+1.5;
   string title=SpotifyTitle();
   if(title!=windowTitle){windowTitle=title;lineStart=now;}
-  musicState.Text=title.Length>0?"Spotify penceresi  |  "+title:
-   (mediaError.Length>0?"Windows "+mediaError+"  |  Spotify parça adı alınamadı":"Spotify masaüstünde bir parça başlat.");
+  musicState.Text=title.Length>0?T("Spotify penceresi  |  ","Spotify window  |  ")+title:
+   (mediaError.Length>0?"Windows "+mediaError+T("  |  Spotify parça adı alınamadı","  |  Spotify track name unavailable"):T("Spotify masaüstünde bir parça başlat.","Play a track in Spotify desktop."));
  }
  string DisplayTrack(){
   if(paused||music==null||!music.Checked||!sing.Checked||source.SelectedIndex==2)return "";
@@ -66,12 +66,12 @@ partial class Eye {
   return active&&spotifySession?track:"";
  }
  void SetupMusic(){
-  music=new CheckBox{Text="Müzik",Bounds=new Rectangle(16,211,80,32),ForeColor=ink};
-  sing=new CheckBox{Text="Spotify parçasını göster",Checked=true,Bounds=new Rectangle(260,211,242,32),ForeColor=ink};
+  music=new CheckBox{Text=T("Müzik","Music"),Bounds=new Rectangle(16,211,80,32),ForeColor=ink};
+  sing=new CheckBox{Text=T("Spotify parçasını göster","Show Spotify track"),Checked=true,Bounds=new Rectangle(260,211,242,32),ForeColor=ink};
   source=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Bounds=new Rectangle(98,214,150,28)};
-  source.Items.AddRange(new object[]{"Otomatik","Spotify","Sistem sesi"});source.SelectedIndex=1;
+  source.Items.AddRange(new object[]{T("Otomatik","Auto"),"Spotify",T("Sistem sesi","System audio")});source.SelectedIndex=1;
 
-  musicState=new Label{Text="Kapalı • Yalnızca çıkış düzeyi ve oynatıcı bilgisi kullanılır.",Bounds=new Rectangle(16,249,489,37),AutoEllipsis=true,ForeColor=Color.White,BackColor=Color.FromArgb(67,20,28),TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false};
+  musicState=new Label{Text=T("Kapalı • Yalnızca çıkış düzeyi ve oynatıcı bilgisi kullanılır.","Off • Uses output level and media metadata only."),Bounds=new Rectangle(16,249,489,37),AutoEllipsis=true,ForeColor=Color.White,BackColor=Color.FromArgb(67,20,28),TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false};
   Controls.AddRange(new Control[]{music,sing,source,musicState});
   musicTimer=new Timer{Interval=32};musicTimer.Tick+=MeterTick;
   music.CheckedChanged+=delegate{MusicReset();};source.SelectedIndexChanged+=delegate{MusicReset();};
@@ -80,8 +80,8 @@ partial class Eye {
  void EndMusic(){windowAt=0;windowTitle=mediaError="";spotifySession=hasTimeline=false;generation++;musicTimer.Stop();active=false;DropMeter();Disconnect();track=genre="";ResetRhythm();}
  void MusicReset(){
   EndMusic();stopped=false;noMeta=direct=false;lastSound=-100;refreshAt=deviceAt=0;
-  if(music.Checked){musicState.Text="Windows medya bilgisi bekleniyor...";musicTimer.Start();}
-  else musicState.Text="Müzik kapalı";
+  if(music.Checked){musicState.Text=T("Windows medya bilgisi bekleniyor...","Waiting for Windows media information...");musicTimer.Start();}
+  else musicState.Text=T("Müzik kapalı","Music off");
  }
  void ResetRhythm(){lastBeat=-1;beatRate=peak=avg=prevPeak=pulse=0;hard=false;style=0;position=0;started=positionAt=styleAt=clock.Elapsed.TotalSeconds;}
  static int GenreOf(string s){
@@ -158,7 +158,7 @@ partial class Eye {
     if(spotify||(source.SelectedIndex==0&&fallback==null))fallback=s;var info=s.GetPlaybackInfo();if(info==null||info.PlaybackStatus!=GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing){if(spotify)pausedSpotify=true;continue;}if(spotify){chosen=s;break;}
     if(source.SelectedIndex==0&&chosen==null)chosen=s;
    }
-   mediaError="";Watch(chosen??fallback);if(chosen==null){SetSong("");hasTimeline=spotifySession=false;refreshAt=clock.Elapsed.TotalSeconds+2;}if(chosen==null&&pausedSpotify){noMeta=false;FreezePlayback();musicState.Text="Spotify duraklatıldı";return;}if(chosen==null){noMeta=true;active=false;if(source.SelectedIndex==1)return;musicState.Text="Oynatma bekleniyor. Gerekirse Sistem sesi seç.";return;}
+   mediaError="";Watch(chosen??fallback);if(chosen==null){SetSong("");hasTimeline=spotifySession=false;refreshAt=clock.Elapsed.TotalSeconds+2;}if(chosen==null&&pausedSpotify){noMeta=false;FreezePlayback();musicState.Text=T("Spotify duraklatıldı","Spotify paused");return;}if(chosen==null){noMeta=true;active=false;if(source.SelectedIndex==1)return;musicState.Text=T("Oynatma bekleniyor. Gerekirse Sistem sesi seç.","Waiting for playback. Select System audio if needed.");return;}
    var meta=await chosen.TryGetMediaPropertiesAsync();
    if(quit||id!=generation)return;
    spotifySession=chosen.SourceAppUserModelId.IndexOf("spotify",StringComparison.OrdinalIgnoreCase)>=0;hasTimeline=false;noMeta=false;var key=(meta.Artist+"  •  "+meta.Title).Trim(' ','•');
@@ -171,22 +171,22 @@ partial class Eye {
     double pos=timeline.Position.TotalSeconds;position=pos+(lag>=0&&lag+pos<=timeline.EndTime.TotalSeconds?lag:0);
     positionAt=clock.Elapsed.TotalSeconds;
    }
-  }catch(Exception ex){if(!quit&&id==generation){mediaError="0x"+ex.HResult.ToString("X8");Disconnect();SetSong("");hasTimeline=spotifySession=false;noMeta=true;refreshAt=clock.Elapsed.TotalSeconds+4;active=false;if(source.SelectedIndex==1){windowAt=0;WindowStatus(clock.Elapsed.TotalSeconds);return;}musicState.Text="Oynatıcı bilgisi yok. Sistem sesi seçebilirsin.";}}
+  }catch(Exception ex){if(!quit&&id==generation){mediaError="0x"+ex.HResult.ToString("X8");Disconnect();SetSong("");hasTimeline=spotifySession=false;noMeta=true;refreshAt=clock.Elapsed.TotalSeconds+4;active=false;if(source.SelectedIndex==1){windowAt=0;WindowStatus(clock.Elapsed.TotalSeconds);return;}musicState.Text=T("Oynatıcı bilgisi yok. Sistem sesi seçebilirsin.","No player information. Try System audio.");}}
   finally{busy=false;}
  }
  void MeterTick(object sender,EventArgs e){
-  if(quit)return;if(paused){musicState.Text="Binary Eye duraklatıldı";refreshAt=windowAt=0;return;}
+  if(quit)return;if(paused){musicState.Text=T("Binary Eye duraklatıldı","Binary Eye paused");refreshAt=windowAt=0;return;}
   double t=clock.Elapsed.TotalSeconds;
   if(t>=deviceAt){DropMeter();deviceAt=t+6;direct=false;try{if(source.SelectedIndex!=2)meter=SpotifyMeter();direct=meter!=null;}catch{}if(!direct){deviceAt=t+1.5;try{meter=ConnectMeter();}catch{}}}
   float raw=0;
   if(meter!=null)try{meter.GetPeakValue(out raw);}catch{DropMeter();deviceAt=t+.5;}
   if(source.SelectedIndex==1&&!direct&&noMeta)raw=0;if(raw>.002)lastSound=t;
-  if(Due(t))RefreshTrack(generation);if(source.SelectedIndex==1&&noMeta)WindowStatus(t);if(source.SelectedIndex==2||noMeta){active=(source.SelectedIndex!=1||direct)&&t-lastSound<1.4;if(!active&&source.SelectedIndex==2)musicState.Text=source.SelectedIndex==1?"Spotify masaüstü bekleniyor…":"Sistem ses çıkışı bekleniyor…";}
+  if(Due(t))RefreshTrack(generation);if(source.SelectedIndex==1&&noMeta)WindowStatus(t);if(source.SelectedIndex==2||noMeta){active=(source.SelectedIndex!=1||direct)&&t-lastSound<1.4;if(!active&&source.SelectedIndex==2)musicState.Text=source.SelectedIndex==1?T("Spotify masaüstü bekleniyor…","Waiting for Spotify desktop…"):T("Sistem ses çıkışı bekleniyor…","Waiting for system audio…");}
   
   if(!active){FreezePlayback();pulse=0;return;}ResumePlayback();
   Rhythm(t,raw);
-  if(noMeta&&source.SelectedIndex==1)return;if(t<nextLabel)return;nextLabel=t+.33;string statusText=(hard?"Sinirli":"Mutlu")+(style==0?" (tahmin)":" ("+genre+")")+"   •   "+(track.Length==0?(direct?"Spotify":"Sistem sesi"):track);
-  if(source.SelectedIndex==1&&!direct)statusText+=" (sistem düzeyi)";if(meter==null)statusText=track.Length>0?track:"Ses düzeyi alınamadı";
+  if(noMeta&&source.SelectedIndex==1)return;if(t<nextLabel)return;nextLabel=t+.33;string statusText=(hard?T("Sinirli","Angry"):T("Mutlu","Happy"))+(style==0?T(" (tahmin)"," (estimated)"):" ("+genre+")")+"   •   "+(track.Length==0?(direct?"Spotify":T("Sistem sesi","System audio")):track);
+  if(source.SelectedIndex==1&&!direct)statusText+=T(" (sistem düzeyi)"," (system level)");if(meter==null)statusText=track.Length>0?track:T("Ses düzeyi alınamadı","Audio level unavailable");
   if(hasTimeline&&!noMeta)statusText=TimeSpan.FromSeconds(Math.Max(0,position+t-positionAt)).ToString(@"mm\:ss")+"   "+statusText;if(musicState.Text!=statusText)musicState.Text=statusText;
  }
  float Reveal(){return Ease((clock.Elapsed.TotalSeconds-lineStart)/.30);}

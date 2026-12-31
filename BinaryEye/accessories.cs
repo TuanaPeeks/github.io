@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -13,15 +13,15 @@ partial class Eye {
   try{hat=!File.Exists(HatPath())||File.ReadAllText(HatPath()).Trim()!="0";}catch(IOException){}catch(UnauthorizedAccessException){}
  }
  void Accessories(){
-  var btn=Btn("Aksesuarlar",400,104,delegate{
-   using(var f=new Form{Text="Aksesuarlar",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(328,154),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,ForeColor=ink,Font=Font}){
-    var toggle=new CheckBox{Text="Noel şapkası",Checked=hat,Bounds=new Rectangle(151,43,165,34)};
-    var note=new Label{Text="Ana göz ve küçük göz",Bounds=new Rectangle(154,81,166,58),ForeColor=Color.LightGray};
+  var btn=Btn(T("Aksesuarlar","Accessories"),400,104,delegate{
+   using(var f=new Form{Text=T("Aksesuarlar","Accessories"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(328,154),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,ForeColor=ink,Font=Font}){
+    var toggle=new CheckBox{Text=T("Noel şapkası","Santa hat"),Checked=hat,Bounds=new Rectangle(151,43,165,34)};
+    var note=new Label{Text=T("Ana göz ve küçük göz","Main eye and mini eye"),Bounds=new Rectangle(154,81,166,58),ForeColor=Color.LightGray};
     f.Paint+=delegate(object s,PaintEventArgs e){e.Graphics.DrawImage(Cap(false),9,36,136,81);};
     toggle.CheckedChanged+=delegate{
      hat=toggle.Checked;
      try{Directory.CreateDirectory(Path.GetDirectoryName(HatPath()));File.WriteAllText(HatPath(),hat?"1":"0");}
-     catch(Exception){note.Text="Tercih kaydedilemedi.";}
+     catch(Exception){note.Text=T("Tercih kaydedilemedi.","Could not save preference.");}
      if(!rendering&&!quit){Render(clock.Elapsed.TotalSeconds);image.Invalidate();watcher.Invalidate();if(wall!=null)wall.Draw();}
     };
     f.Controls.AddRange(new Control[]{toggle,note});f.ShowDialog(this);

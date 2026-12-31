@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 partial class Eye {
  bool afterCurse;
  double dropAt=-100,whisperAt=15;
  int whisperIndex;
- readonly string[] whispers={"Seni görüyorum. Yalnız değilsin!","Ben kırpınca öteki göz açılıyor.","Ekran kararınca sıra bana geliyor.","O sıfırların biri az önce kıpırdadı.","İmlecin durdu. Gölgesi hâlâ yürüyor."};
+ readonly string[] whispers={T("Seni görüyorum. Yalnız değilsin!","I see you. You are not alone!"),T("Ben kırpınca öteki göz açılıyor.","When I blink, the other eye opens."),T("Ekran kararınca sıra bana geliyor.","When the screen goes dark, it's my turn."),T("O sıfırların biri az önce kıpırdadı.","One of those zeros just moved."),T("İmlecin durdu. Gölgesi hâlâ yürüyor.","Your cursor stopped. Its shadow is still moving.")};
  void Whisper(double t){
   if(!brain.Checked||t<whisperAt||dir!=0||t<until||next-t<5)return;
   Say(whispers[whisperIndex++%whispers.Length],4);

@@ -1,4 +1,4 @@
-using System;using System.Drawing;using System.Windows.Forms;using System.Runtime.InteropServices;using P=System.IntPtr;using System.IO;
+﻿using System;using System.Drawing;using System.Windows.Forms;using System.Runtime.InteropServices;using P=System.IntPtr;using System.IO;
 
 using System.Drawing.Drawing2D;
 
@@ -56,7 +56,7 @@ partial class Eye {
  void Say(string text,double duration){tone=Tone.Plain;caption=text;until=clock.Elapsed.TotalSeconds+duration;} void Ask(int sign){
   double t=clock.Elapsed.TotalSeconds;startY=Latest().Y;
   dir=sign;deadline=t+9;next=t+32;lastSecond=9;
-  tease=brain.Checked&&regular>=5 && random.Next(10)==0;regular=tease?0:Math.Min(99999,regular+1);if(brain.Checked)SaveBrain();if(tease)Say(dir<0?"Yukarı çıkamazsın…":"Aşağı inemezsin…",9);else Say(dir<0?"Fare yukarı. Dokuz saniye.":"Fare aşağı. Dokuz saniye.",9);
+  tease=brain.Checked&&regular>=5 && random.Next(10)==0;regular=tease?0:Math.Min(99999,regular+1);if(brain.Checked)SaveBrain();if(tease)Say(dir<0?T("Yukarı çıkamazsın…","You cannot go up…"):T("Aşağı inemezsin…","You cannot go down…"),9);else Say(dir<0?T("Fare yukarı. Dokuz saniye.","Mouse up. Nine seconds."):T("Fare aşağı. Dokuz saniye.","Mouse down. Nine seconds."),9);
  }
  void ActionAt(Point p,double t){
   if(t>=movieDue){QueueVideo();return;}Think(p,t);CatTick(t);Whisper(t);if(dir!=0){
@@ -66,7 +66,7 @@ partial class Eye {
    }
    else if(brain.Checked&&deadline-t<=3){
     int n=Math.Max(1,(int)Math.Ceiling(deadline-t));
-    if(n!=lastSecond){lastSecond=n;caption=(dir<0?"YUKARI":"AŞAĞI")+"   /   0"+n;}
+    if(n!=lastSecond){lastSecond=n;caption=(dir<0?T("YUKARI","UP"):T("AŞAĞI","DOWN"))+"   /   0"+n;}
    }
   }else if(t>=next&&(watcher.Visible||Desktop(p)||(Visible&&image.RectangleToScreen(image.ClientRectangle).Contains(p))))
    Ask(p.Y>bounds.Top+bounds.Height/2?-1:1);
@@ -82,14 +82,14 @@ partial class Eye {
   hurt=t;dir=0;next=t+24;
   if(afterCurse&&brain.Checked){
    if(hits.Count>=2&&t-hits.Peek()<=8)movieDue=t+3.6;afterCurse=false;dropAt=t;hits.Clear();calm=t;mood=0;Feel(3);
-   Say("Özür dilerim sahibim.",3.6);return;
+   Say(T("Gözümü bozucaksın aptal insan seni!","You're going to break my eye, you foolish human!"),3.6);return;
   }
   while(hits.Count>0&&t-hits.Peek()>8)hits.Dequeue();
   hits.Enqueue(t);Feel(hits.Count>=2?2:3);
   if(hits.Count>=3){
    hits.Clear();QueueVideo();return;
   }else if(hits.Count==2&&brain.Checked&&t>=nextShout){nextShout=t+90;Curse();}
-  else Say(hits.Count==1?"Ah! Acıtıyor!":"ELİNİ ÇEK!",1.8);
+  else Say(hits.Count==1?T("Ah! Acıtıyor!","Ow! That hurts!"):T("ELİNİ ÇEK!","HANDS OFF!"),1.8);
   Render(t);if(wall!=null)wall.Draw();image.Invalidate();
  }
  void PreviewHit(object s,MouseEventArgs e){

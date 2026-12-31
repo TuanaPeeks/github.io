@@ -10,7 +10,7 @@ partial class Eye {
  double movieDue=double.MaxValue;
  void QueueVideo(){
   if(videoOpen||quit)return;
-  if(typeof(Eye).Assembly.GetManifestResourceInfo("EyeClip")==null){movieDue=double.MaxValue;Say("Gözümü rahat bırak!",2);return;}
+  if(typeof(Eye).Assembly.GetManifestResourceInfo("EyeClip")==null){movieDue=double.MaxValue;Say(T("Gözümü rahat bırak!","Leave my eye alone!"),2);return;}
   videoOpen=true;caption="";until=0;dir=0;movieDue=double.MaxValue;
   BeginInvoke((Action)PlayOnce);
  }
@@ -47,7 +47,7 @@ partial class Eye {
   string path;
   public bool failed; public Func<bool> UnlockVideo; bool started;
   bool closing;
-  public readonly Button exit=new Button{Text="Kapat   ×",Width=122,Height=44,Top=18,FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(42,15,20),ForeColor=Color.White};
+  public readonly Button exit=new Button{Text=T("Kapat   ×","Close   ×"),Width=122,Height=44,Top=18,FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(42,15,20),ForeColor=Color.White};
   public ClipWindow(){
    Text="Binary Eye";KeyPreview=true;TopMost=true;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;Bounds=Screen.PrimaryScreen.Bounds;BackColor=Color.Black;
    Controls.Add(view);Controls.Add(exit);exit.Left=ClientSize.Width-142;exit.Anchor=AnchorStyles.Top|AnchorStyles.Right;exit.BringToFront();
@@ -71,7 +71,7 @@ partial class Eye {
     if(!started){
      started=true;
      if(UnlockVideo!=null&&UnlockVideo()){
-      var banner=new Label{Text="BAŞARIM AÇILDI  •  İ was machine.",Font=new Font("Segoe UI",13,FontStyle.Bold),ForeColor=Color.White,BackColor=Color.FromArgb(69,23,28),TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(20,20,380,54)};
+      var banner=new Label{Text=T("BAŞARIM AÇILDI  •  İ was machine.","ACHIEVEMENT UNLOCKED • İ was machine."),Font=new Font("Segoe UI",13,FontStyle.Bold),ForeColor=Color.White,BackColor=Color.FromArgb(69,23,28),TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(20,20,380,54)};
       Controls.Add(banner);banner.BringToFront();
       var hide=new Timer{Interval=4500};
       hide.Tick+=delegate{hide.Stop();hide.Dispose();banner.Dispose();};
@@ -100,8 +100,8 @@ partial class Eye {
  void PlayOnce(){
   if(quit)return;
   paused=suspend=true;clock.Stop();timer.Stop();guard.Stop();watcher.Hide();
-  try{using(var clip=new ClipWindow()){clip.UnlockVideo=delegate{return UnlockAchievement("video");};clip.ShowDialog();if(clip.failed)Say("Video oynatılamadı.",3);}}
-  catch(Exception){Say("Video oynatılamadı.",3);}
+  try{using(var clip=new ClipWindow()){clip.UnlockVideo=delegate{return UnlockAchievement("video");};clip.ShowDialog();if(clip.failed)Say(T("Video oynatılamadı.","Could not play video."),3);}}
+  catch(Exception){Say(T("Video oynatılamadı.","Could not play video."),3);}
   finally{
    videoOpen=false;
    if(!quit&&!IsDisposed){paused=suspend=false;clock.Start();timer.Start();guard.Start();next=clock.Elapsed.TotalSeconds+24;}

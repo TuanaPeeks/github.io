@@ -9,17 +9,17 @@ partial class Eye {
   try{gojo=File.ReadAllText(ThemePath()).Trim()=="blue";}catch(IOException){}catch(UnauthorizedAccessException){}
  }
  void EyeStyles(){
-  var button=Btn("Gözler",301,93,delegate{
-   using(var f=new Form{Text="Gözler",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(330,151),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,Font=Font}){
-    var red=new RadioButton{Text="Kırmızı göz (varsayılan)",Checked=!gojo,Bounds=new Rectangle(20,12,284,38),ForeColor=ink};
+  var button=Btn(T("Gözler","Eyes"),301,93,delegate{
+   using(var f=new Form{Text=T("Gözler","Eyes"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(330,151),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,Font=Font}){
+    var red=new RadioButton{Text=T("Kırmızı göz (varsayılan)","Red eye (default)"),Checked=!gojo,Bounds=new Rectangle(20,12,284,38),ForeColor=ink};
     var blue=new RadioButton{Text="Gojo Satoru",Checked=gojo,Bounds=new Rectangle(20,52,284,38),ForeColor=Color.FromArgb(100,222,255)};
-    var note=new Label{Text="Ana göz ve küçük göz için geçerlidir.",Bounds=new Rectangle(20,102,300,42),ForeColor=Color.LightGray};
+    var note=new Label{Text=T("Ana göz ve küçük göz için geçerlidir.","Applies to the main and mini eyes."),Bounds=new Rectangle(20,102,300,42),ForeColor=Color.LightGray};
     EventHandler change=delegate(object s,EventArgs e){
      if(!((RadioButton)s).Checked)return;
      bool changed=gojo!=blue.Checked;gojo=blue.Checked;
-     try{Directory.CreateDirectory(Path.GetDirectoryName(ThemePath()));File.WriteAllText(ThemePath(),gojo?"blue":"red");note.Text="Seçimin kaydedildi.";}
-     catch(Exception){note.Text="Seçim kaydedilemedi.";}
-     if(changed&&UnlockAchievement("skin"))note.Text="Başarım açıldı: New Skin!"; if(!rendering&&!quit){Render(clock.Elapsed.TotalSeconds);image.Invalidate();watcher.Invalidate();if(wall!=null)wall.Draw();}
+     try{Directory.CreateDirectory(Path.GetDirectoryName(ThemePath()));File.WriteAllText(ThemePath(),gojo?"blue":"red");note.Text=T("Seçimin kaydedildi.","Selection saved.");}
+     catch(Exception){note.Text=T("Seçim kaydedilemedi.","Could not save selection.");}
+     if(changed&&UnlockAchievement("skin"))note.Text=T("Başarım açıldı: New Skin!","Achievement unlocked: New Skin!"); if(!rendering&&!quit){Render(clock.Elapsed.TotalSeconds);image.Invalidate();watcher.Invalidate();if(wall!=null)wall.Draw();}
     };
     red.CheckedChanged+=change;blue.CheckedChanged+=change;
     f.Controls.AddRange(new Control[]{red,blue,note});f.ShowDialog(this);

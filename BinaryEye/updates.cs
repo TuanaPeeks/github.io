@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly:AssemblyVersion("1.5.0.0")]
+[assembly:AssemblyVersion("1.6.0.0")]
 [assembly:AssemblyProduct("Binary Eye")]
 partial class Eye {
  const string Feed="https://api.github.com/repos/TuanaPeeks/github.io/releases";
@@ -60,7 +60,7 @@ partial class Eye {
   for(int n=0;n<4;n++){
    if(!Allowed(u))throw new InvalidDataException();
    var q=(HttpWebRequest)WebRequest.Create(u);
-   q.UserAgent="BinaryEye/1.5.0";q.Accept=binary?"application/octet-stream":"application/vnd.github+json";
+   q.UserAgent="BinaryEye/1.6.0";q.Accept=binary?"application/octet-stream":"application/vnd.github+json";
    q.Timeout=12000;q.ReadWriteTimeout=15000;q.AllowAutoRedirect=false;
    var resp=(HttpWebResponse)q.GetResponse();
    if(resp.StatusCode==HttpStatusCode.OK)return resp;
@@ -129,7 +129,7 @@ partial class Eye {
  }
  void SetupUpdates(){
   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
-  update=Btn("Güncelle",351,153,delegate{RunUpdate();});update.Top=556;
+  update=Btn(T("Güncelle","Update"),351,153,delegate{RunUpdate();});update.Top=556;
  }
  async void CheckAtLaunch(){
   try{
@@ -137,29 +137,29 @@ partial class Eye {
    if(File.Exists(old)&&File.ReadAllText(old).TrimEnd().EndsWith("\n0"))return;
    onLaunch=Task.Run(()=>Fetch());
    Release r=await onLaunch;
-   if(!quit&&!updating&&SelectAsset(r)!=null){update.BackColor=System.Drawing.Color.Firebrick;Say("Güncelleme hazır!",3);}
+   if(!quit&&!updating&&SelectAsset(r)!=null){update.BackColor=System.Drawing.Color.Firebrick;Say(T("Güncelleme hazır!","Update ready!"),3);}
   }catch(Exception){/* Manual check remains available offline. */}
  }
  async void RunUpdate(){
   if(updating||quit)return;
-  updating=true;update.Enabled=false;update.Text="Kontrol ediliyor…";
+  updating=true;update.Enabled=false;update.Text=T("Kontrol ediliyor…","Checking…");
   string staged=null;
   try{
    var r=await (onLaunch!=null&&!onLaunch.IsCompleted?onLaunch:Task.Run(()=>Fetch()));
    if(quit)return;
    var a=SelectAsset(r);
-   if(a==null){update.Text="Güncel";await Task.Delay(1900);return;}
+   if(a==null){update.Text=T("Güncel","Up to date");await Task.Delay(1900);return;}
    string folder=Path.GetDirectoryName(Application.ExecutablePath);
-   update.Text="İndiriliyor…";
-   var progress=new Progress<int>(p=>{if(!quit&&updating)update.Text="İndiriliyor %"+p;});
+   update.Text=T("İndiriliyor…","Downloading…");
+   var progress=new Progress<int>(p=>{if(!quit&&updating)update.Text=T("İndiriliyor %","Downloading %")+p;});
    staged=await Task.Run(()=>Download(a,PublishedVersion(r),folder,progress));
    if(quit)return;
-   update.Text="Kuruluyor…";SaveBrain();Install(staged,a);staged=null;Close();
-  }catch(InvalidDataException){Failure("Dosya veya sürüm doğrulanamadı. Güncelleme durduruldu.");}
-   catch(WebException e){if(e.Response!=null)e.Response.Close();Failure("Güncelleme sunucusuna ulaşılamadı. Daha sonra tekrar dene.");}
-   catch(UnauthorizedAccessException){Failure("Uygulamanın klasörüne yazılamıyor. Yazılabilir bir klasörde tekrar dene.");}
-   catch(Exception){Failure("Güncelleme tamamlanamadı. Dosyanın kullanımda olup olmadığını kontrol et.");}
-  finally{if(staged!=null)Discard(staged);updating=false;if(!quit){update.Enabled=true;update.Text="Güncelle";}}
+   update.Text=T("Kuruluyor…","Installing…");SaveBrain();Install(staged,a);staged=null;Close();
+  }catch(InvalidDataException){Failure(T("Dosya veya sürüm doğrulanamadı. Güncelleme durduruldu.","File or version could not be verified. Update stopped."));}
+   catch(WebException e){if(e.Response!=null)e.Response.Close();Failure(T("Güncelleme sunucusuna ulaşılamadı. Daha sonra tekrar dene.","Could not reach the update server. Try again later."));}
+   catch(UnauthorizedAccessException){Failure(T("Uygulamanın klasörüne yazılamıyor. Yazılabilir bir klasörde tekrar dene.","Cannot write to the app folder. Try a writable folder."));}
+   catch(Exception){Failure(T("Güncelleme tamamlanamadı. Dosyanın kullanımda olup olmadığını kontrol et.","Update could not finish. Check if the file is in use."));}
+  finally{if(staged!=null)Discard(staged);updating=false;if(!quit){update.Enabled=true;update.Text=T("Güncelle","Update");}}
  }
  void Failure(string message){if(!quit)MessageBox.Show(this,message,"Binary Eye",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
@@ -7,12 +7,12 @@ partial class Eye {
  bool saveFailed;string lastData;
  double savedAt;
  void ShowMood(){
-  string s=brain.Checked?names[mood]:"Kapalı";
+  string s=brain.Checked?names[mood]:T("Kapalı","Off");
   if(Angry()){
    int rem=(int)Math.Ceiling(calm-clock.Elapsed.TotalSeconds);
    s+="  "+(rem/60)+":"+(rem%60).ToString("00");
   }
-  if(saveFailed)s="Kayıt hatası";
+  if(saveFailed)s=T("Kayıt hatası","Save error");
   if(feeling.Text!=s)feeling.Text=s;
   feeling.ForeColor=ink;
  }

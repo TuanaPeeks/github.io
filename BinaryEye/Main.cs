@@ -229,7 +229,7 @@ partial class Eye : Form {
   Point pt=bounds.Location;
   if(host!=Z)ScreenToClient(host,ref pt);
   if(!SetWindowPos(wall.Handle,overlay?(P)1:icons,pt.X,pt.Y,bounds.Width,bounds.Height,0x50))
-    throw new Exception("Pencere konumlandırılamadı.");
+    throw new Exception(T("Pencere konumlandırılamadı.","Could not position the window."));
  }
  void Connect(bool compat){
   if(wall!=null){wall.Dispose();wall=null;}
@@ -237,7 +237,7 @@ partial class Eye : Form {
   try{
    if(!compat){
     P prog=FindWindow("Progman",null),result;
-    if(prog==Z)throw new Exception("Windows Gezgini bulunamadı.");
+    if(prog==Z)throw new Exception(T("Windows Gezgini bulunamadı.","Windows Explorer was not found."));
     SendMessageTimeout(prog,0x52c,(P)13,Z,2,700,out result);
     SendMessageTimeout(prog,0x52c,(P)13,(P)1,2,700,out result);
     P def=FindWindowEx(prog,Z,"SHELLDLL_DefView",null);
@@ -249,21 +249,21 @@ partial class Eye : Form {
       host=FindWindowEx(Z,p,"WorkerW",null);break;
      }
     }
-    if(host==Z)throw new Exception("Masaüstü katmanı bulunamadı.");
+    if(host==Z)throw new Exception(T("Masaüstü katmanı bulunamadı.","Desktop layer was not found."));
    }
    wall=new Surface(this);
    var cp=new CreateParams{Caption="Binary Eye Surface",Parent=host,Width=bounds.Width,Height=bounds.Height,
     Style=compat?unchecked((int)0x80000000):0x44000000,ExStyle=0x8000080|(compat?0x80020:icons!=Z?0x80000:0)};
    wall.CreateHandle(cp);
-   if(!compat && GetParent(wall.Handle)!=host)throw new Exception("Masaüstü bağlantısı kurulamadı.");
+   if(!compat && GetParent(wall.Handle)!=host)throw new Exception(T("Masaüstü bağlantısı kurulamadı.","Could not connect to the desktop."));
    if((compat||icons!=Z)&&!SetLayeredWindowAttributes(wall.Handle,0x060200,compat?(byte)214:(byte)255,compat?3:2))
-     throw new Exception("Saydam katman oluşturulamadı.");
+     throw new Exception(T("Saydam katman oluşturulamadı.","Could not create a transparent layer."));
    Place();wall.Draw();
-   status.Text=compat?"Uyumluluk modu • Rakamlar simgelerin üstünde görünebilir.\n"+reason:"Canlı duvar kâğıdı açık  •  Ana ekran";
+   status.Text=compat?T("Uyumluluk modu • Rakamlar simgelerin üstünde görünebilir.\n","Compatibility mode • Digits may appear over icons.\n")+reason:T("Canlı duvar kâğıdı açık  •  Ana ekran","Live wallpaper active  •  Primary display");
   }catch(Exception ex){
    if(wall!=null){wall.Dispose();wall=null;}
    reason=ex.Message+(ex is System.ComponentModel.Win32Exception?" ("+((System.ComponentModel.Win32Exception)ex).NativeErrorCode+")":"");
-   if(!compat)Connect(true);else status.Text="Yalnızca önizleme • "+reason;
+   if(!compat)Connect(true);else status.Text=T("Yalnızca önizleme • ","Preview only • ")+reason;
   }
  }
  void Tick(object sender,EventArgs args){
@@ -309,7 +309,7 @@ partial class Eye : Form {
  }
  void Restore(){Show();WindowState=FormWindowState.Normal;Activate();}
  Eye(){
-  Text="Binary Eye   /   Windows  •  V1.5";
+  Text="Binary Eye   /   Windows  •  V1.6";
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(18,8,11);ForeColor=Color.White;
   StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -317,26 +317,26 @@ partial class Eye : Form {
   bounds=Screen.PrimaryScreen.Bounds;Palette();LoadTheme();LoadCat();LoadHat();
   frame=new Bitmap(bounds.Width,bounds.Height,PixelFormat.Format32bppRgb);Render(0);
   image=new FastPreview{app=this,SizeMode=PictureBoxSizeMode.Zoom,Bounds=new Rectangle(0,0,520,205)};
-  status=new Label{Bounds=new Rectangle(16,296,492,54),ForeColor=ink,Text="Masaüstüne bağlanılıyor…"};
+  status=new Label{Bounds=new Rectangle(16,296,492,54),ForeColor=ink,Text=T("Masaüstüne bağlanılıyor…","Connecting to desktop…")};
     Controls.Add(image);Controls.Add(status);image.MouseDown+=PreviewHit;
 
-  var ask=Btn("Görev iste",14,116,delegate{if(!paused)Ask(Latest().Y>bounds.Top+bounds.Height/2?-1:1);});ask.Top=402;
+  var ask=Btn(T("Görev iste","Request task"),14,116,delegate{if(!paused)Ask(Latest().Y>bounds.Top+bounds.Height/2?-1:1);});ask.Top=402;
   CatOptions();Accessories();EyeStyles();
     watcher=new Watcher(this);
-  allow=new CheckBox{Text="Üstte göster   •   Sürükle, sağ tıkla köşeye döndür",Bounds=new Rectangle(16,450,492,32),Checked=false,ForeColor=ink};
+  allow=new CheckBox{Text=T("Üstte göster   •   Sürükle, sağ tıkla köşeye döndür","Show on top • Drag; right-click to reset"),Bounds=new Rectangle(16,450,492,32),Checked=false,ForeColor=ink};
   allow.CheckedChanged+=delegate{Watch(GetForegroundWindow());};
   Controls.Add(allow);Setup();SetupUpdates();SetupMusic();
   Button pause=null;
-  EventHandler toggle=delegate{paused=!paused;timer.Enabled=!paused;suspend=paused;if(paused){clock.Stop();if(brain.Checked)SaveBrain();watcher.Hide();}else clock.Start();pause.Text=paused?"Devam":"Duraklat";};pause=Btn("Duraklat",14,115,toggle);
-  Btn("Yeniden bağla",136,135,delegate{Connect(false);});
-  Btn("Uyumluluk",278,115,delegate{reason="";Connect(true);});
-  Btn("Gizle",400,104,delegate{Hide();});
-  SetupAchievements(); var menu=new ContextMenuStrip();
-  menu.Items.Add("Kabulü unut",null,delegate{ForgetConsent();});
-  menu.Items.Add("Ayarları aç",null,delegate{Restore();});
-  menu.Items.Add("Başarılar",null,delegate{ShowAchievements();});
-  menu.Items.Add("Duraklat / Devam",null,toggle);
-  menu.Items.Add("Çıkış",null,delegate{Close();});
+  EventHandler toggle=delegate{paused=!paused;timer.Enabled=!paused;suspend=paused;if(paused){clock.Stop();if(brain.Checked)SaveBrain();watcher.Hide();}else clock.Start();pause.Text=paused?T("Devam","Resume"):T("Duraklat","Pause");};pause=Btn(T("Duraklat","Pause"),14,115,toggle);
+  Btn(T("Yeniden bağla","Reconnect"),136,135,delegate{Connect(false);});
+  Btn(T("Uyumluluk","Compatibility"),278,115,delegate{reason="";Connect(true);});
+  Btn(T("Gizle","Hide"),400,104,delegate{Hide();});
+  SetupAchievements(); SetupLanguage(); var menu=new ContextMenuStrip();
+  menu.Items.Add(T("Kabulü unut","Forget consent"),null,delegate{ForgetConsent();});
+  menu.Items.Add(T("Ayarları aç","Open settings"),null,delegate{Restore();});
+  menu.Items.Add(T("Başarılar","Achievements"),null,delegate{ShowAchievements();});
+  menu.Items.Add(T("Duraklat / Devam","Pause / Resume"),null,toggle);
+  menu.Items.Add(T("Çıkış","Exit"),null,delegate{Close();});
   tray=new NotifyIcon{Icon=Icon,Text="Binary Eye • Windows",Visible=true,ContextMenuStrip=menu};
   tray.DoubleClick+=delegate{Restore();};
   Resize+=delegate{if(WindowState==FormWindowState.Minimized)Hide();};
@@ -356,8 +356,8 @@ FormClosed+=delegate{
   try{
    bool first;
    using(var mutex=new System.Threading.Mutex(true,"BinaryEyeWinMusic-"+typeof(Eye).Assembly.GetName().Version.ToString()+"",out first)){
-    if(first){if(Consent())Application.Run(new Eye());}
-    else MessageBox.Show("Binary Eye açık. Saat yanındaki göz simgesine çift tıkla.");
+    if(first){if(Consent()){StartupAnimation();Application.Run(new Eye());}}
+    else MessageBox.Show(T("Binary Eye açık. Saat yanındaki göz simgesine çift tıkla.","Binary Eye is running. Double-click its tray icon."));
    }
   }catch(Exception e){
    

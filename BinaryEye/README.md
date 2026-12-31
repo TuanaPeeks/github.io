@@ -1,4 +1,4 @@
-﻿# Binary Eye V1 · 1.5.0
+﻿# Binary Eye V1 · 1.6.0
 
 Windows x64 için fareyi takip eden, 0 ve 1 ile çizilen canlı duvar kâğıdı. Kaynak kodu MIT lisanslıdır. Harici video, ses ve üçüncü taraf görselleri bu lisansın dışındadır.
 
@@ -27,4 +27,7 @@ Güncellemeler TuanaPeeks/github.io GitHub Releases üzerinden kontrol edilir. G
 
 ## Başarılar
 
-V1.5 sürümünde iki başarım bulunur. İ was machine. üç tıklama sonrasında video gerçekten oynatılmaya başladığında, New Skin! göz görünümü değiştiğinde açılır. Başarılar Windows kullanıcı profilinde yerel olarak saklanır ve Başarılar düğmesinden görülebilir. Kimlik özelliği bulunmaz.
+V1.6 sürümünde iki başarım bulunur. İ was machine. üç tıklama sonrasında video gerçekten oynatılmaya başladığında, New Skin! göz görünümü değiştiğinde açılır. Başarılar Windows kullanıcı profilinde yerel olarak saklanır ve Başarılar düğmesinden görülebilir. Kimlik özelliği bulunmaz.
+
+## Dil ve açılış
+Türkçe ve İngilizce seçenekleri Dil / Language düğmesinde bulunur. Seçim kaydedilir ve sonraki açılışta uygulanır. Açılış terminal animasyonu yaklaşık 2,5 saniye sürer; ESC veya tıklama ile atlanabilir.

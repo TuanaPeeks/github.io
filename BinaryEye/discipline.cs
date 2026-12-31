@@ -1,17 +1,17 @@
-using System;
+﻿using System;
 partial class Eye {
  int streak,laughIndex,shoutIndex,lastSecond;
  double reactionStart,nextTaunt,nextShout;
  enum Tone { Plain, Laugh, Shout }
  Tone tone;
- readonly string[] laughs={"Ha ha! İmleç bile senden hızlı.","Heh… O hamleyi kedi de yapar.","Ha ha! Yönler de mi karıştı?","Heh heh… Dokuz saniye yetmedi mi?"};
- readonly string[] shouts={"HASSİKTİR! YİNE Mİ?!","LANET OLSUN! TEKRAR!","SİKTİR! HATA YAP ARTIK!"};
+ readonly string[] laughs={T("Ha ha! İmleç bile senden hızlı.","Ha ha! Even the cursor is faster."),T("Heh… O hamleyi kedi de yapar.","Heh… Even the cat can do that move."),T("Ha ha! Yönler de mi karıştı?","Ha ha! Mixed up your directions?"),T("Heh heh… Dokuz saniye yetmedi mi?","Heh heh… Nine seconds weren't enough?")};
+ readonly string[] shouts={T("HASSİKTİR! YİNE Mİ?!","DAMN IT! AGAIN?!"),T("LANET OLSUN! TEKRAR!","DAMN IT! AGAIN!"),T("SİKTİR! HATA YAP ARTIK!","COME ON! MAKE A MISTAKE ALREADY!")};
  void React(string text,Tone kind){
   Say(text,3.4);tone=kind;reactionStart=clock.Elapsed.TotalSeconds;
  }
  void Success(){
   misses=0;
-  if(!brain.Checked){Say("Tamamlandı.",2);return;}
+  if(!brain.Checked){Say(T("Tamamlandı.","Completed."),2);return;}
   double t=clock.Elapsed.TotalSeconds;
   streak=Math.Min(2,streak+1);
   if((streak==2||tease)&&t>=nextShout){
@@ -19,17 +19,17 @@ partial class Eye {
    Curse();return;
   }
   SaveBrain();
-  Say(Angry()?"Hıh. Bir açık bulacağım.":tease?"Numaramı çözdün.":"Hatasız. Şimdilik.",2.6);
+  Say(Angry()?T("Hıh. Bir açık bulacağım.","Hmph. I'll find a weakness."):tease?T("Numaramı çözdün.","You figured out my trick."):T("Hatasız. Şimdilik.","Flawless. For now."),2.6);
  }
  void Miss(){
-  if(!brain.Checked){Say("Süre doldu.",2);return;}
+  if(!brain.Checked){Say(T("Süre doldu.","Time is up."),2);return;}
   streak=0;misses=Math.Min(99999,misses+1);
   double t=clock.Elapsed.TotalSeconds;
   if(misses%2==1&&t>=nextTaunt){
    nextTaunt=t+46;Feel(4);
    React(laughs[laughIndex++%laughs.Length],Tone.Laugh);
   }else{
-   SaveBrain();Say(misses%2==0?"Süre doldu. Baştan.":"Geç kaldın. Sıradaki tur.",2.6);
+   SaveBrain();Say(misses%2==0?T("Süre doldu. Baştan.","Time is up. Start over."):T("Geç kaldın. Sıradaki tur.","Too late. Next round."),2.6);
   }
  }
  float ReactionOffset(double t){

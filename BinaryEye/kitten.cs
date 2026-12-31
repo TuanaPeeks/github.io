@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 partial class Eye {
@@ -12,13 +12,13 @@ partial class Eye {
   catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
  }
  void CatOptions(){
-  catToggle=new System.Windows.Forms.CheckBox{Text="Kediyi göster",Checked=showCat,Bounds=new Rectangle(151,402,144,36),ForeColor=ink};
-  var hint=new System.Windows.Forms.Label{Text="Sevmek için kediye tıkla.",Visible=showCat,Bounds=new Rectangle(298,410,219,28),ForeColor=Color.LightGray};
+  catToggle=new System.Windows.Forms.CheckBox{Text=T("Kediyi göster","Show cat"),Checked=showCat,Bounds=new Rectangle(151,402,144,36),ForeColor=ink};
+  var hint=new System.Windows.Forms.Label{Text=T("Sevmek için kediye tıkla.","Click the cat to pet it."),Visible=showCat,Bounds=new Rectangle(298,410,219,28),ForeColor=Color.LightGray};
   Controls.Add(catToggle);
   catToggle.CheckedChanged+=delegate{
    showCat=catToggle.Checked;hint.Visible=showCat;
    petTime=-100;nextNuzzle=clock.Elapsed.TotalSeconds+1.2;
-   if(caption=="Mırıl mırıl…"){caption="";until=0;}
+   if(caption==T("Mırıl mırıl…","Purr purr…")){caption="";until=0;}
    Render(clock.Elapsed.TotalSeconds);image.Invalidate();
    if(wall!=null)wall.Draw();watcher.Invalidate();
    try{
@@ -26,7 +26,7 @@ partial class Eye {
     System.IO.File.WriteAllText(CatPath(),showCat?"1":"0");
    }catch(Exception ex){
     if(!(ex is System.IO.IOException||ex is UnauthorizedAccessException))throw;
-    hint.Text="Tercih kaydedilemedi.";hint.Visible=true;
+    hint.Text=T("Tercih kaydedilemedi.","Could not save preference.");hint.Visible=true;
    }
   };
  }
@@ -41,7 +41,7 @@ partial class Eye {
    if(byHand)pets=Math.Min(999999,pets+1);
    if(!Angry())Feel(1);else SaveBrain();
   }
-  if(byHand&&dir==0&&t>until)Say("Mırıl mırıl…",1.7);
+  if(byHand&&dir==0&&t>until)Say(T("Mırıl mırıl…","Purr purr…"),1.7);
  }
  void CatTick(double t){
   if(showCat&&t>=nextNuzzle&&dir==0&&t>until&&t-hurt>5&&mood==0)Pet(t,false);
