@@ -22,11 +22,11 @@ partial class Eye {
   protected override bool ShowWithoutActivation{get{return true;}}
   protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=0x08080080;return p;}}
     public bool moved,drag;
-  Point grab,origin;
+  Point grab,origin; double miniX=88,miniY=31; bool grabbedPupil;
   protected override void OnMouseDown(MouseEventArgs e){
    if(e.Button==MouseButtons.Right){moved=false;return;}
    if(e.Button!=MouseButtons.Left||e.Y>61)return;
-   drag=true;grab=e.Location;origin=Location;Capture=true;
+   drag=true;grab=e.Location;origin=Location;grabbedPupil=InPupil(e.X,e.Y,miniX,miniY,17);Capture=true;
   }
   protected override void OnMouseMove(MouseEventArgs e){
    if(!drag)return;
@@ -39,7 +39,7 @@ partial class Eye {
   protected override void OnMouseUp(MouseEventArgs e){
    if(!drag)return;
    drag=false;Capture=false;
-   Rectangle box=app.bounds;if(Math.Abs(Left-origin.X)+Math.Abs(Top-origin.Y)<=3){if(app.showCat&&e.X>=129&&e.Y>=20){app.Pet(app.clock.Elapsed.TotalSeconds,true);return;}bool pupil=Math.Abs(e.X-88)<20&&Math.Abs(e.Y-(app.hat?44:30))<20; app.Hit(new Point(box.Left+box.Width/2,box.Top+box.Height/2),false,pupil);}
+   Rectangle box=app.bounds;if(Math.Abs(Left-origin.X)+Math.Abs(Top-origin.Y)<=3){if(app.showCat&&e.X>=129&&e.Y>=20){app.Pet(app.clock.Elapsed.TotalSeconds,true);return;}bool pupil=grabbedPupil||InPupil(e.X,e.Y,miniX,miniY,17); app.Hit(new Point(box.Left+box.Width/2,box.Top+box.Height/2),false,pupil);}
   }
   protected override void OnMouseCaptureChanged(EventArgs e){if(!Capture)drag=false;base.OnMouseCaptureChanged(e);}
   protected override void Dispose(bool disposing){if(disposing)tex.Dispose();base.Dispose(disposing);}
@@ -57,7 +57,7 @@ partial class Eye {
     path.CloseFigure();
     var state=g.Save();g.SetClip(path);
     g.DrawImage(tex,new Rectangle(-20,-21,268,142));
-    float cx=114+(float)(ax/len)*49,cy=50+(float)(ay/len)*22;
+    float cx=114+(float)(ax/len)*49,cy=50+(float)(ay/len)*22;miniX=17+cx*.62;miniY=(app.hat?12:0)+cy*.62;
     g.SmoothingMode=SmoothingMode.AntiAlias;
     using(var rim=new Pen(app.gojo?Color.Cyan:Color.FromArgb(app.colors[180]),1.4f))
     using(var halo=new Pen(Color.FromArgb(53,app.gojo?Color.DeepSkyBlue:Color.FromArgb(app.colors[193])),10)){

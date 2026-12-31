@@ -134,7 +134,10 @@ partial class Eye : Form {
   try{
    if(data.Stride==w*4)Marshal.Copy(buffer,0,data.Scan0,lengthNeeded);
    else for(int row=0;row<h;row++)Marshal.Copy(buffer,row*w,IntPtr.Add(data.Scan0,row*data.Stride),w);
-  }finally{frame.UnlockBits(data);}if(small==null){HatOnEye(frame,cx,cy,Math.Min(w*.373,h*.683));Kitty(t);DrawMusic(t);Effects(t);}
+  }finally{frame.UnlockBits(data);}if(small==null){
+   // Keep hit testing tied to the actual rendered frame, not a later gaze sample.
+   pupilX=cx+x*.48*scale; pupilY=cy+(blue?y*.17-.04-.066*x*.48:y*.207)*scale; pupilRadius=scale*(blue?.19:.22);
+   HatOnEye(frame,cx,cy,Math.Min(w*.373,h*.683));Kitty(t);DrawMusic(t);Effects(t);}
  }
 
 

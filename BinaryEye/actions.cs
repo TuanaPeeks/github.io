@@ -72,24 +72,25 @@ partial class Eye {
    Ask(p.Y>bounds.Top+bounds.Height/2?-1:1);
 
  }
+ double pupilX,pupilY,pupilRadius;
+ static bool InPupil(double px,double py,double cx,double cy,double radius){
+  return radius>0&&Sqr(px-cx)+Sqr(py-cy)<=radius*radius;
+ }
  void Hit(Point p,bool preview=false,bool? miniPupil=null){
   double t=clock.Elapsed.TotalSeconds;
-  if(paused||videoOpen)return;if(OnCat(p,t)){Pet(t,true);return;}if(t-dropAt<3.6)return;
+  if(paused||videoOpen)return;
+  if(!miniPupil.HasValue&&OnCat(p,t)){Pet(t,true);return;}
+  bool pupil=miniPupil??InPupil(p.X-bounds.Left,p.Y-bounds.Top,pupilX,pupilY,pupilRadius);
+  if(pupil&&typeof(Eye).Assembly.GetManifestResourceInfo("RobotClip")!=null){
+   hurt=t;dir=0;next=t+24;hits.Clear();QueueRobot();return;
+  }
+  if(t-dropAt<3.6)return;
   double scale=Math.Min(bounds.Width*.373,bounds.Height*.683);
   double u=(p.X-bounds.Left-bounds.Width*.5)/scale-x*.026;
   double v=(p.Y-bounds.Top-bounds.Height*.5)/scale-y*.022-u*.024;
   if(Math.Abs(u)>1||v<-.455*(1-u*u)||v>.36*(1-u*u))return;
-  // Match the rendered iris center (including the alternate skin).
-  double gazeX=x,gazeY=y;
-  if(mood==4)gazeX=-gazeX;
-  double love=Cuddle(t);gazeX+=(.94-gazeX)*love;gazeY+=(.60-gazeY)*love;
-  double a=(p.X-bounds.Left-bounds.Width*.5)/scale-gazeX*.506;
-  double b=(p.Y-bounds.Top-bounds.Height*.5)/scale-gazeY*(gojo?.192:.229)+(gojo?.04:0);
-  bool pupil=miniPupil??(a*a+b*b<.15*.15);
+  // Outer eye clicks retain the original three-click trigger.
   hurt=t;dir=0;next=t+24;
-  if(pupil&&typeof(Eye).Assembly.GetManifestResourceInfo("RobotClip")!=null){
-   hits.Clear();QueueRobot();return;
-  }
   if(afterCurse&&brain.Checked){
    if(hits.Count>=2&&t-hits.Peek()<=8)movieDue=t+3.6;afterCurse=false;dropAt=t;hits.Clear();calm=t;mood=0;Feel(3);
    Say(T("Gözümü bozucaksın aptal insan seni!","You're going to break my eye, you foolish human!"),3.6);return;

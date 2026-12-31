@@ -70,6 +70,10 @@ partial class Eye {
   readonly string title;
   void OnEvent(int kind,int hr){
    if(closing||!IsHandleCreated)return;
+   if(InvokeRequired){
+    try{BeginInvoke((Action)delegate{OnEvent(kind,hr);});}catch(InvalidOperationException){}
+    return;
+   }
    if(kind==0 && hr>=0){
     startup.Stop();
     if(!started){
