@@ -39,3 +39,7 @@ Robot videosu için kullanım hakkınız olan MP4 dosyasını robot.mp4 adıyla 
 .\build.ps1 -WithClip -WithRobot
 ```
 Robot başarımı göz bebeğine tıklanıp yeni video oynatıldığında açılır. Üç dış göz tıklaması eski video başarımını korur. Beyin izni açıkken görevler 6–12 saniye arasında başarıya göre uyarlanır. Sadece görev başarı puanı tutulur; kişisel hareket kaydı yapılmaz. Güncelleme tek BinaryEye-V1.exe.bak dosyası tutar. Eski güncelleyicinin doğrulanabilen yedekleri birleştirilir; kilitli dosyalar atlanır.
+
+
+## Robot video on YouTube
+A pupil click opens https://www.youtube.com/watch?v=9IY5oJ7Y7Q8 in the default browser. Robot achievement is awarded when the browser launch succeeds; the application does not track viewing or download video. The older three-click video is unchanged. Build with -WithClip; RobotClip is no longer needed.

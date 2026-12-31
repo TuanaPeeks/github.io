@@ -81,7 +81,7 @@ partial class Eye {
   if(paused||videoOpen)return;
   if(!miniPupil.HasValue&&OnCat(p,t)){Pet(t,true);return;}
   bool pupil=miniPupil??InPupil(p.X-bounds.Left,p.Y-bounds.Top,pupilX,pupilY,pupilRadius);
-  if(pupil&&typeof(Eye).Assembly.GetManifestResourceInfo("RobotClip")!=null){
+  if(pupil){
    hurt=t;dir=0;next=t+24;hits.Clear();QueueRobot();return;
   }
   if(t-dropAt<3.6)return;

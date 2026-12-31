@@ -26,7 +26,11 @@ partial class Eye {
   protected override void OnMouseDown(MouseEventArgs e){
    if(e.Button==MouseButtons.Right){moved=false;return;}
    if(e.Button!=MouseButtons.Left||e.Y>61)return;
-   drag=true;grab=e.Location;origin=Location;grabbedPupil=InPupil(e.X,e.Y,miniX,miniY,17);Capture=true;
+   // Pupil clicks are dispatched immediately; WinForms may release mouse capture before MouseUp.
+   if(InPupil(e.X,e.Y,miniX,miniY,19)){
+    app.Hit(Point.Empty,false,true);return;
+   }
+   drag=true;grab=e.Location;origin=Location;grabbedPupil=false;Capture=true;
   }
   protected override void OnMouseMove(MouseEventArgs e){
    if(!drag)return;

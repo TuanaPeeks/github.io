@@ -9,12 +9,39 @@ partial class Eye {
  bool videoOpen;
  double movieDue=double.MaxValue;
  void QueueVideo(){QueueClip("EyeClip","video","İ was machine.");}
- void QueueRobot(){QueueClip("RobotClip","robot","Robot");}
+ const string RobotUrl="https://www.youtube.com/watch?v=9IY5oJ7Y7Q8";
+ double lastRobotOpen=-100;
+ static Action<string> openRobotLink=delegate(string url){
+  using(var browser=Process.Start(new ProcessStartInfo(url){UseShellExecute=true})){}
+ };
+ void QueueRobot(){
+  if(videoOpen||quit)return;
+  double now=clock.Elapsed.TotalSeconds;
+  if(now-lastRobotOpen<2)return;
+  lastRobotOpen=now;
+  try{
+   // Explicit click opens the normal YouTube page; no media extraction or autoplay override.
+   openRobotLink(RobotUrl);
+   UnlockAchievement("robot");
+   Say(T("Robot videosu tarayıcıda açıldı.","Robot video opened in your browser."),3);
+  }catch(Exception){
+   lastRobotOpen=-100;
+   Say(T("YouTube bağlantısı açılamadı.","Could not open the YouTube link."),4);
+  }
+ }
  void QueueClip(string resource,string achievement,string title){
   if(videoOpen||quit)return;
   if(typeof(Eye).Assembly.GetManifestResourceInfo(resource)==null){movieDue=double.MaxValue;Say(T("Gözümü rahat bırak!","Leave my eye alone!"),2);return;}
   videoOpen=true;caption="";until=0;dir=0;movieDue=double.MaxValue;
-  BeginInvoke((Action)delegate{PlayOnce(resource,achievement,title);});
+  // Do not enter a modal video message loop while the frame renderer is still busy.
+  var pending=new Timer{Interval=25};
+  pending.Tick+=delegate{
+   if(quit){pending.Stop();pending.Dispose();videoOpen=false;return;}
+   if(rendering||ticking)return;
+   pending.Stop();pending.Dispose();PlayOnce(resource,achievement,title);
+  };
+  Disposed+=delegate{pending.Dispose();};
+  pending.Start();
  }
  [ComVisible(true),Guid("766C8FFB-5FDB-4fea-A28D-B912996F51BD"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  public interface IClipEvents { [PreserveSig] void OnMediaPlayerEvent(IntPtr data); }
@@ -107,12 +134,13 @@ partial class Eye {
  }
  void PlayOnce(string resource,string achievement,string title){
   if(quit)return;
-  paused=suspend=true;clock.Stop();timer.Stop();guard.Stop();watcher.Hide();
-  try{using(var clip=new ClipWindow(resource,title)){clip.UnlockVideo=delegate{return UnlockAchievement(achievement);};clip.ShowDialog();if(clip.failed)Say(T("Video oynatılamadı.","Could not play video."),3);}}
+  bool wasPaused=paused;
+  try{
+   paused=suspend=true;clock.Stop();timer.Stop();guard.Stop();watcher.Hide();using(var clip=new ClipWindow(resource,title)){clip.UnlockVideo=delegate{return UnlockAchievement(achievement);};clip.ShowDialog();if(clip.failed)Say(T("Video oynatılamadı.","Could not play video."),3);}}
   catch(Exception){Say(T("Video oynatılamadı.","Could not play video."),3);}
   finally{
    videoOpen=false;
-   if(!quit&&!IsDisposed){paused=suspend=false;clock.Start();timer.Start();guard.Start();next=clock.Elapsed.TotalSeconds+24;}
+   if(!quit&&!IsDisposed){paused=suspend=wasPaused;if(!wasPaused){clock.Start();timer.Start();guard.Start();}next=clock.Elapsed.TotalSeconds+24;}
   }
  }
 }

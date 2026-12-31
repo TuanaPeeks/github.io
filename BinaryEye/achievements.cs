@@ -38,11 +38,13 @@ partial class Eye {
   return true;
  }
  void ShowAchievements(){
-  using(var f=new Form{Text=T("Binary Eye V1.5 • Başarılar","Binary Eye V1.5 • Achievements"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(440,347),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,ForeColor=Color.White,Font=Font}){
+  using(var f=new Form{Text=T("Binary Eye V1.5 • Başarılar","Binary Eye V1.5 • Achievements"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(440,397),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,ForeColor=Color.White,Font=Font}){
    f.Controls.Add(new Label{Text=T("BAŞARILAR   ","ACHIEVEMENTS   ")+((videoAchievement?1:0)+(skinAchievement?1:0)+(robotAchievement?1:0))+" / 3",ForeColor=ink,Font=new Font("Segoe UI",15,FontStyle.Bold),Bounds=new Rectangle(18,16,404,38)});
    AchievementRow(f,63,"İ was machine.",T("Üç göz tıklamasından sonra videoyu başlat.","Start the video after three eye clicks."),videoAchievement);
    AchievementRow(f,152,"New Skin!",T("Göz görünümünü değiştir.","Change the eye skin."),skinAchievement);
-   AchievementRow(f,241,"Robot",T("Göz bebeğine tıkla ve Robot videosunu başlat.","Click the pupil to start the Robot video."),robotAchievement);
+   AchievementRow(f,241,"Robot",T("Göz bebeğine tıkla ve Robot videosunu başlat.","Click the pupil to open the Robot video on YouTube."),robotAchievement);
+   var play=new Button{Text=T("Robot videosunu dene","Open Robot video on YouTube"),Bounds=new Rectangle(18,330,404,42),BackColor=Color.FromArgb(62,24,30),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+   play.Click+=delegate{f.Close();QueueRobot();};f.Controls.Add(play);
    f.ShowDialog(this);
   }
  }
