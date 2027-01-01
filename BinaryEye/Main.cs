@@ -84,7 +84,9 @@ partial class Eye : Form {
   if(buffer==null||buffer.Length!=lengthNeeded)buffer=staging[key]=new int[lengthNeeded];
   var cache=shapes[key];
   if(cache==null||cache.stride!=stride)cache=shapes[key]=new Glyphs(stride,dx,dy);
-  int back=colors[0];long pair=unchecked((long)((ulong)(uint)back<<32|(uint)back));
+  bool rocket=spaceRocket;
+  var scene=rocket?new RocketScene(w,h,t):null;
+  int back=rocket?RocketScene.Background:colors[0];long pair=unchecked((long)((ulong)(uint)back<<32|(uint)back));
   double pupil=.144+.008*Math.Sin(t*1.7)-speed*.022+pulse*.038;
   bool blue=gojo;
   int bands=small==null&&w>=1000?6:1;
@@ -99,7 +101,7 @@ partial class Eye : Form {
    double noise=Hash(i,j),seed=cache.seeds[i];
    double stream=row-t*(.05+.14*seed)+seed*23;stream-=Math.Floor(stream);
    double light=(.014+.052*noise+.21*Glow(stream*19)*seed)*(.55+.45*seed);
-   if(!blue&&Math.Abs(u)<1.21 && Math.Abs(v)<.77){
+   if(!rocket&&!blue&&Math.Abs(u)<1.21 && Math.Abs(v)<.77){
     double shape=1-u*u,top=-.455*shape*blink+.024*u,low=.36*shape*blink+.024*u;
     if(mood==2)top+=.14*shape*(1-Math.Abs(u))*blink;if(mood==1)low-=.09*shape*blink;if(mood==3)top+=.12*shape*Math.Abs(u)*blink;double d=Math.Min(v-top,low-v);
     double rim=Glow(d*57),fold=Glow((v-top+.096*shape+.04)*64);
@@ -121,7 +123,7 @@ partial class Eye : Form {
     light+=speed*.25*Glow((r-.51)*21);
    }
    int digit=Hash(i,j+(int)(t*(.33+seed)+noise*7))>.5?1:0;
-   int ci=(int)(255*Sat(small==null?light:light*1.55));int col=blue?SixEye(u,v,x,y,blink,mood,pulse,noise,light,t):colors[ci];
+   int ci=(int)(255*Sat(small==null?light:light*1.55));int col=rocket?scene.ColorAt(i+dx*.5,j+dy*.5,noise):blue?SixEye(u,v,x,y,blink,mood,pulse,noise,light,t):colors[ci];
    int* origin=dst+j*stride+i;int[] pixels=cache.pixels[digit];for(int n=0;n<pixels.Length;n++)origin[pixels[n]]=col;
 
   }
@@ -137,7 +139,7 @@ partial class Eye : Form {
   }finally{frame.UnlockBits(data);}if(small==null){
    // Keep hit testing tied to the actual rendered frame, not a later gaze sample.
    pupilX=cx+x*.48*scale; pupilY=cy+(blue?y*.17-.04-.066*x*.48:y*.207)*scale; pupilRadius=scale*(blue?.19:.22);
-   HatOnEye(frame,cx,cy,Math.Min(w*.373,h*.683));Kitty(t);DrawMusic(t);Effects(t);}
+   if(!rocket)HatOnEye(frame,cx,cy,Math.Min(w*.373,h*.683));else pupilRadius=0;Kitty(t);DrawMusic(t);Effects(t);}
  }
 
 
@@ -312,11 +314,11 @@ partial class Eye : Form {
  }
  void Restore(){Show();WindowState=FormWindowState.Normal;Activate();}
  Eye(){
-  Text="Binary Eye   /   Windows  •  V1.5";
+  Text="Binary Eye   /   Windows  •  V1.8";
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(18,8,11);ForeColor=Color.White;
   StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
-  ClientSize=new Size(520,675);AutoScaleMode=AutoScaleMode.None;
+  ClientSize=new Size(520,711);AutoScaleMode=AutoScaleMode.None;
   bounds=Screen.PrimaryScreen.Bounds;Palette();LoadTheme();LoadCat();LoadHat();
   frame=new Bitmap(bounds.Width,bounds.Height,PixelFormat.Format32bppRgb);Render(0);
   image=new FastPreview{app=this,SizeMode=PictureBoxSizeMode.Zoom,Bounds=new Rectangle(0,0,520,205)};
@@ -329,6 +331,7 @@ partial class Eye : Form {
   allow=new CheckBox{Text=T("Üstte göster   •   Sürükle, sağ tıkla köşeye döndür","Show on top • Drag; right-click to reset"),Bounds=new Rectangle(16,450,492,32),Checked=false,ForeColor=ink};
   allow.CheckedChanged+=delegate{Watch(GetForegroundWindow());};
   Controls.Add(allow);Setup();SetupUpdates();SetupMusic();
+  Controls.Add(new Label{Text=T("Projeye ara verildi","Project on hold"),Bounds=new Rectangle(16,680,488,24),ForeColor=Color.LightGray,TextAlign=ContentAlignment.MiddleCenter});
   Button pause=null;
   EventHandler toggle=delegate{paused=!paused;timer.Enabled=!paused;suspend=paused;if(paused){clock.Stop();if(brain.Checked)SaveBrain();watcher.Hide();}else clock.Start();pause.Text=paused?T("Devam","Resume"):T("Duraklat","Pause");};pause=Btn(T("Duraklat","Pause"),14,115,toggle);
   Btn(T("Yeniden bağla","Reconnect"),136,135,delegate{Connect(false);});

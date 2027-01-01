@@ -3,26 +3,27 @@ using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
 partial class Eye {
- bool gojo;
+ bool gojo, spaceRocket;
  string ThemePath(){return Path.Combine(Path.GetDirectoryName(statePath),"eye-style.txt");}
  void LoadTheme(){
-  try{gojo=File.ReadAllText(ThemePath()).Trim()=="blue";}catch(IOException){}catch(UnauthorizedAccessException){}
+  try{string style=File.ReadAllText(ThemePath()).Trim();gojo=style=="blue";spaceRocket=style=="rocket";}catch(IOException){}catch(UnauthorizedAccessException){}
  }
  void EyeStyles(){
-  var button=Btn(T("Gözler","Eyes"),301,93,delegate{
-   using(var f=new Form{Text=T("Gözler","Eyes"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(330,151),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,Font=Font}){
-    var red=new RadioButton{Text=T("Kırmızı göz (varsayılan)","Red eye (default)"),Checked=!gojo,Bounds=new Rectangle(20,12,284,38),ForeColor=ink};
+  var button=Btn(T("Skinler","Skins"),301,93,delegate{
+   using(var f=new Form{Text=T("Skinler","Skins"),StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(330,209),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,BackColor=bg,Font=Font}){
+    var red=new RadioButton{Text=T("Kırmızı göz (varsayılan)","Red eye (default)"),Checked=!gojo&&!spaceRocket,Bounds=new Rectangle(20,12,284,38),ForeColor=ink};
     var blue=new RadioButton{Text="Gojo Satoru",Checked=gojo,Bounds=new Rectangle(20,52,284,38),ForeColor=Color.FromArgb(100,222,255)};
-    var note=new Label{Text=T("Ana göz ve küçük göz için geçerlidir.","Applies to the main and mini eyes."),Bounds=new Rectangle(20,102,300,42),ForeColor=Color.LightGray};
+    var rocket=new RadioButton{Text=T("Uzay roketi - Siyah Satürn","Space rocket - Black Saturn"),Checked=spaceRocket,Bounds=new Rectangle(20,92,300,38),ForeColor=Color.FromArgb(255,211,232)};
+    var note=new Label{Text=T("Ana ve mini görünüm için geçerlidir.","Applies to the main and mini view."),Bounds=new Rectangle(20,149,300,46),ForeColor=Color.LightGray};
     EventHandler change=delegate(object s,EventArgs e){
      if(!((RadioButton)s).Checked)return;
-     bool changed=gojo!=blue.Checked;gojo=blue.Checked;
-     try{Directory.CreateDirectory(Path.GetDirectoryName(ThemePath()));File.WriteAllText(ThemePath(),gojo?"blue":"red");note.Text=T("Seçimin kaydedildi.","Selection saved.");}
+     bool changed=gojo!=blue.Checked||spaceRocket!=rocket.Checked;gojo=blue.Checked;spaceRocket=rocket.Checked;
+     try{Directory.CreateDirectory(Path.GetDirectoryName(ThemePath()));File.WriteAllText(ThemePath(),spaceRocket?"rocket":gojo?"blue":"red");note.Text=T("Seçimin kaydedildi.","Selection saved.");}
      catch(Exception){note.Text=T("Seçim kaydedilemedi.","Could not save selection.");}
      if(changed&&UnlockAchievement("skin"))note.Text=T("Başarım açıldı: New Skin!","Achievement unlocked: New Skin!"); if(!rendering&&!quit){Render(clock.Elapsed.TotalSeconds);image.Invalidate();watcher.Invalidate();if(wall!=null)wall.Draw();}
     };
-    red.CheckedChanged+=change;blue.CheckedChanged+=change;
-    f.Controls.AddRange(new Control[]{red,blue,note});f.ShowDialog(this);
+    red.CheckedChanged+=change;blue.CheckedChanged+=change;rocket.CheckedChanged+=change;
+    f.Controls.AddRange(new Control[]{red,blue,rocket,note});f.ShowDialog(this);
    }
   });button.Top=402;
  }

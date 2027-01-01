@@ -80,6 +80,7 @@ partial class Eye {
   double t=clock.Elapsed.TotalSeconds;
   if(paused||videoOpen)return;
   if(!miniPupil.HasValue&&OnCat(p,t)){Pet(t,true);return;}
+  if(spaceRocket)return;
   bool pupil=miniPupil??InPupil(p.X-bounds.Left,p.Y-bounds.Top,pupilX,pupilY,pupilRadius);
   if(pupil){
    hurt=t;dir=0;next=t+24;hits.Clear();QueueRobot();return;
@@ -115,7 +116,7 @@ partial class Eye {
   using(Graphics g=Graphics.FromImage(frame)){
    g.SmoothingMode=SmoothingMode.AntiAlias;
    float w=frame.Width,h=frame.Height,k=Math.Min(w/1920,h/1080);
-   if(t-dropAt<3.6){float s=Math.Min(w*.373f,h*.683f);Drop(g,t,w*.5f+s*.23f,h*.5f+s*.31f*Lid()*Ease((t-hurt-.52)*5),s/730f);}
+   if(!spaceRocket&&t-dropAt<3.6){float s=Math.Min(w*.373f,h*.683f);Drop(g,t,w*.5f+s*.23f,h*.5f+s*.31f*Lid()*Ease((t-hurt-.52)*5),s/730f);}
 
    if(t<until&&Verse().Length==0){
     using(var font=new Font("Segoe UI",Math.Max(12,38*k),FontStyle.Bold,GraphicsUnit.Pixel)){

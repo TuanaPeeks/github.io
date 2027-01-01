@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly:AssemblyVersion("1.7.4.0")]
+[assembly:AssemblyVersion("1.8.0.0")]
 [assembly:AssemblyProduct("Binary Eye")]
 partial class Eye {
  const string Feed="https://api.github.com/repos/TuanaPeeks/github.io/releases";

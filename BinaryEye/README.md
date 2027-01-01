@@ -1,4 +1,10 @@
-﻿# Binary Eye V1 · 1.7.0
+﻿# Binary Eye V1 · 1.8.0
+
+**Proje durumu: Projeye ara verildi.**
+
+## Uzay roketi / Space rocket
+
+Skinler menüsünden yeni uzay roketini seçin. Beyaz-pembe 0/1 desenli, Starship esintili özgün roket, yıldızlı uzayda siyah Satürn’e doğru 26 saniyelik döngülerle uçar. Tercih kaydedilir, ana ve mini görünümde kullanılır; göz kaplamalarına dönülebilir. Roket modunda göze özel tıklama ve şapka efektleri devre dışıdır.
 
 Windows x64 için fareyi takip eden, 0 ve 1 ile çizilen canlı duvar kâğıdı. Kaynak kodu MIT lisanslıdır. Harici video, ses ve üçüncü taraf görselleri bu lisansın dışındadır.
 

@@ -27,7 +27,7 @@ partial class Eye {
    if(e.Button==MouseButtons.Right){moved=false;return;}
    if(e.Button!=MouseButtons.Left||e.Y>61)return;
    // Pupil clicks are dispatched immediately; WinForms may release mouse capture before MouseUp.
-   if(InPupil(e.X,e.Y,miniX,miniY,19)){
+   if(!app.spaceRocket&&InPupil(e.X,e.Y,miniX,miniY,19)){
     app.Hit(Point.Empty,false,true);return;
    }
    drag=true;grab=e.Location;origin=Location;grabbedPupil=false;Capture=true;
@@ -43,6 +43,7 @@ partial class Eye {
   protected override void OnMouseUp(MouseEventArgs e){
    if(!drag)return;
    drag=false;Capture=false;
+   if(app.spaceRocket)return;
    Rectangle box=app.bounds;if(Math.Abs(Left-origin.X)+Math.Abs(Top-origin.Y)<=3){if(app.showCat&&e.X>=129&&e.Y>=20){app.Pet(app.clock.Elapsed.TotalSeconds,true);return;}bool pupil=grabbedPupil||InPupil(e.X,e.Y,miniX,miniY,17); app.Hit(new Point(box.Left+box.Width/2,box.Top+box.Height/2),false,pupil);}
   }
   protected override void OnMouseCaptureChanged(EventArgs e){if(!Capture)drag=false;base.OnMouseCaptureChanged(e);}
@@ -50,6 +51,9 @@ partial class Eye {
   protected override void OnPaint(PaintEventArgs e){
    Graphics g=e.Graphics;
    double t=app.clock.Elapsed.TotalSeconds;
+   if(app.spaceRocket){
+    app.Render(t,tex);g.DrawImage(tex,new Rectangle(0,0,176,94));return;
+   }
    Point p=app.Latest();double ax=p.X-Left-88,ay=p.Y-Top-30;var saved=g.Save();g.TranslateTransform(17,app.hat?12:0);g.ScaleTransform(.62f,.62f);
    double love=app.Cuddle(t);ax+=(600-ax)*love;ay+=(230-ay)*love;double len=Math.Sqrt(ax*ax+ay*ay+60000);
    app.Render(t,tex,ax/len,ay/len);if(app.Expression()==4)ax=-ax;
