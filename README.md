@@ -1,3 +1,5 @@
+**Projeye ara verildi.**
+
 # Binary Eye
 
 Windows için fareye tepki veren canlı duvar kâğıdı. Kırmızı göz ve beyaz kediyi masaüstünde kullanabilir, küçük gözü diğer pencerelerin üzerinde gösterebilirsin.
